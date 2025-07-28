@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 import '../../data/models/invoice.dart';
 
 class SettingsProvider extends ChangeNotifier {
@@ -8,7 +9,7 @@ class SettingsProvider extends ChangeNotifier {
   static const String _companyKey = 'company_info';
 
   ThemeMode _themeMode = ThemeMode.system;
-  Locale _locale = const Locale('en', 'US'); // Default to English with proper country code
+  Locale _locale = const Locale('ar'); // Default to Arabic
   Company? _defaultCompany;
 
   ThemeMode get themeMode => _themeMode;
@@ -25,33 +26,27 @@ class SettingsProvider extends ChangeNotifier {
 
       // Load theme
       final themeIndex = prefs.getInt(_themeKey) ?? 0;
-      if (themeIndex < ThemeMode.values.length) {
-        _themeMode = ThemeMode.values[themeIndex];
-      }
+      _themeMode = ThemeMode.values[themeIndex];
 
       // Load locale
-      final localeCode = prefs.getString(_localeKey) ?? 'en';
-      switch (localeCode) {
-        case 'ar':
-          _locale = const Locale('ar', 'SA');
-          break;
-        case 'en':
-        default:
-          _locale = const Locale('en', 'US');
-          break;
-      }
+      final localeCode = prefs.getString(_localeKey) ?? 'ar';
+      _locale = Locale(localeCode);
 
       // Load company info
       final companyJson = prefs.getString(_companyKey);
-      if (companyJson != null) {
-        // TODO: Parse company from JSON when needed
-        // _defaultCompany = Company.fromJson(jsonDecode(companyJson));
+      if (companyJson != null && companyJson.isNotEmpty) {
+        try {
+          final companyMap = jsonDecode(companyJson) as Map<String, dynamic>;
+          _defaultCompany = Company.fromJson(companyMap);
+        } catch (e) {
+          print('Error parsing company data: $e');
+          _defaultCompany = null;
+        }
       }
 
       notifyListeners();
     } catch (e) {
-      debugPrint('Error loading settings: $e');
-      // Keep default values if loading fails
+      print('Error loading settings: $e');
     }
   }
 
@@ -63,7 +58,7 @@ class SettingsProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_themeKey, mode.index);
     } catch (e) {
-      debugPrint('Error saving theme mode: $e');
+      print('Error saving theme mode: $e');
     }
   }
 
@@ -75,7 +70,7 @@ class SettingsProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_localeKey, locale.languageCode);
     } catch (e) {
-      debugPrint('Error saving locale: $e');
+      print('Error saving locale: $e');
     }
   }
 
@@ -85,10 +80,21 @@ class SettingsProvider extends ChangeNotifier {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      // TODO: Implement proper JSON serialization
-      await prefs.setString(_companyKey, 'company_json_placeholder');
+      final companyJson = jsonEncode(company.toJson());
+      await prefs.setString(_companyKey, companyJson);
     } catch (e) {
-      debugPrint('Error saving company: $e');
+      print('Error saving company info: $e');
     }
+  }
+
+  // Helper method to get company info or create default
+  Company getCompanyForInvoice() {
+    return _defaultCompany ?? Company(
+      name: _locale.languageCode == 'ar' ? 'اسم الشركة' : 'Company Name',
+      address: _locale.languageCode == 'ar' ? 'عنوان الشركة' : 'Company Address',
+      phone: _locale.languageCode == 'ar' ? 'رقم الهاتف' : 'Phone Number',
+      email: _locale.languageCode == 'ar' ? 'البريد الإلكتروني' : 'Email Address',
+      brandColor: Colors.blue,
+    );
   }
 }

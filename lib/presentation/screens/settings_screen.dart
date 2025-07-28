@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
-import 'package:image_picker/image_picker.dart';
 import '../providers/settings_provider.dart';
 import '../../data/models/invoice.dart';
 
@@ -20,7 +19,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _companyEmailController = TextEditingController();
   final _companyTaxIdController = TextEditingController();
   Color _brandColor = Colors.blue;
-  String? _logoPath;
 
   @override
   void initState() {
@@ -39,30 +37,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _companyEmailController.text = company.email;
       _companyTaxIdController.text = company.taxId ?? '';
       _brandColor = company.brandColor ?? Colors.blue;
-      _logoPath = company.logo;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildAppearanceSection(),
-            _buildCompanySection(),
-            _buildInvoiceSettingsSection(),
-            _buildAboutSection(),
-          ],
-        ),
-      ),
+    return Consumer<SettingsProvider>(
+      builder: (context, settings, _) {
+        return Directionality(
+          textDirection: settings.locale.languageCode == 'ar'
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(settings.locale.languageCode == 'ar' ? 'الإعدادات' : 'Settings'),
+            ),
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  _buildAppearanceSection(settings),
+                  _buildCompanySection(settings),
+                  _buildAboutSection(settings),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildAppearanceSection() {
+  Widget _buildAppearanceSection(SettingsProvider settings) {
+    final isArabic = settings.locale.languageCode == 'ar';
+
     return Card(
       margin: const EdgeInsets.all(16),
       child: Padding(
@@ -71,33 +78,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Appearance',
+              isArabic ? 'المظهر' : 'Appearance',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 16),
-            Consumer<SettingsProvider>(
-              builder: (context, settings, _) {
-                return ListTile(
-                  leading: const Icon(Icons.brightness_6),
-                  title: const Text('Theme'),
-                  subtitle: Text(_getThemeName(settings.themeMode)),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                  onTap: () => _showThemeDialog(settings),
-                );
-              },
+            ListTile(
+              leading: const Icon(Icons.brightness_6),
+              title: Text(isArabic ? 'المظهر' : 'Theme'),
+              subtitle: Text(_getThemeName(settings.themeMode, isArabic)),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () => _showThemeDialog(settings),
             ),
-            Consumer<SettingsProvider>(
-              builder: (context, settings, _) {
-                return ListTile(
-                  leading: const Icon(Icons.language),
-                  title: const Text('Language'),
-                  subtitle: Text(settings.locale.languageCode == 'ar' ? 'العربية' : 'English'),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                  onTap: () => _showLanguageDialog(settings),
-                );
-              },
+            ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(isArabic ? 'اللغة' : 'Language'),
+              subtitle: Text(settings.locale.languageCode == 'ar' ? 'العربية' : 'English'),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () => _showLanguageDialog(settings),
             ),
           ],
         ),
@@ -105,7 +104,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildCompanySection() {
+  Widget _buildCompanySection(SettingsProvider settings) {
+    final isArabic = settings.locale.languageCode == 'ar';
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Padding(
@@ -117,59 +118,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Company Information',
+                  isArabic ? 'معلومات الشركة' : 'Company Information',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 TextButton(
                   onPressed: _saveCompanyInfo,
-                  child: const Text('Save'),
+                  child: Text(isArabic ? 'حفظ' : 'Save'),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            Center(
-              child: Stack(
-                children: [
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.grey[300]!),
-                    ),
-                    child: _logoPath != null
-                        ? const Icon(Icons.image, size: 50, color: Colors.grey)
-                        : const Icon(Icons.add_photo_alternate, size: 50, color: Colors.grey),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: IconButton(
-                      icon: const Icon(Icons.camera_alt),
-                      onPressed: _pickLogo,
-                      color: Theme.of(context).primaryColor,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
             TextField(
               controller: _companyNameController,
-              decoration: const InputDecoration(
-                labelText: 'Company Name',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'اسم الشركة' : 'Company Name',
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _companyAddressController,
-              decoration: const InputDecoration(
-                labelText: 'Address',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'العنوان' : 'Address',
+                border: const OutlineInputBorder(),
               ),
               maxLines: 2,
             ),
@@ -179,9 +152,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Expanded(
                   child: TextField(
                     controller: _companyPhoneController,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: isArabic ? 'رقم الهاتف' : 'Phone',
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -189,9 +162,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Expanded(
                   child: TextField(
                     controller: _companyEmailController,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: isArabic ? 'البريد الإلكتروني' : 'Email',
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -200,9 +173,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
             TextField(
               controller: _companyTaxIdController,
-              decoration: const InputDecoration(
-                labelText: 'Tax ID (Optional)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'الرقم الضريبي (اختياري)' : 'Tax ID (Optional)',
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -215,10 +188,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              title: const Text('Brand Color'),
+              title: Text(isArabic ? 'لون العلامة التجارية' : 'Brand Color'),
               subtitle: Text('#${_brandColor.value.toRadixString(16).substring(2).toUpperCase()}'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: _pickBrandColor,
+              onTap: () => _pickBrandColor(isArabic),
             ),
           ],
         ),
@@ -226,64 +199,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildInvoiceSettingsSection() {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Invoice Settings',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              leading: const Icon(Icons.numbers),
-              title: const Text('Invoice Numbering'),
-              subtitle: const Text('Configure invoice number format'),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () {
-                // Show invoice numbering dialog
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.attach_money),
-              title: const Text('Default Currency'),
-              subtitle: const Text('USD'),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () {
-                // Show currency selection
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.percent),
-              title: const Text('Default Tax Rate'),
-              subtitle: const Text('0%'),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () {
-                // Show tax rate dialog
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.calendar_today),
-              title: const Text('Payment Terms'),
-              subtitle: const Text('Net 30 days'),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () {
-                // Show payment terms dialog
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _buildAboutSection(SettingsProvider settings) {
+    final isArabic = settings.locale.languageCode == 'ar';
 
-  Widget _buildAboutSection() {
     return Card(
       margin: const EdgeInsets.all(16),
       child: Padding(
@@ -292,7 +210,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'About',
+              isArabic ? 'حول التطبيق' : 'About',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -300,12 +218,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.info),
-              title: const Text('Version'),
+              title: Text(isArabic ? 'الإصدار' : 'Version'),
               subtitle: const Text('1.0.0'),
             ),
             ListTile(
               leading: const Icon(Icons.help),
-              title: const Text('Help & Support'),
+              title: Text(isArabic ? 'المساعدة والدعم' : 'Help & Support'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () {
                 // Show help
@@ -313,7 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.privacy_tip),
-              title: const Text('Privacy Policy'),
+              title: Text(isArabic ? 'سياسة الخصوصية' : 'Privacy Policy'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () {
                 // Show privacy policy
@@ -325,27 +243,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  String _getThemeName(ThemeMode mode) {
+  String _getThemeName(ThemeMode mode, bool isArabic) {
     switch (mode) {
       case ThemeMode.system:
-        return 'System Default';
+        return isArabic ? 'افتراضي النظام' : 'System Default';
       case ThemeMode.light:
-        return 'Light';
+        return isArabic ? 'فاتح' : 'Light';
       case ThemeMode.dark:
-        return 'Dark';
+        return isArabic ? 'داكن' : 'Dark';
     }
   }
 
   void _showThemeDialog(SettingsProvider settings) {
+    final isArabic = settings.locale.languageCode == 'ar';
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Choose Theme'),
+        title: Text(isArabic ? 'اختر المظهر' : 'Choose Theme'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: ThemeMode.values.map((mode) {
             return RadioListTile<ThemeMode>(
-              title: Text(_getThemeName(mode)),
+              title: Text(_getThemeName(mode, isArabic)),
               value: mode,
               groupValue: settings.themeMode,
               onChanged: (value) {
@@ -362,10 +282,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showLanguageDialog(SettingsProvider settings) {
+    final isArabic = settings.locale.languageCode == 'ar';
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Choose Language'),
+        title: Text(isArabic ? 'اختر اللغة' : 'Choose Language'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -397,22 +319,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Future<void> _pickLogo() async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.gallery);
-
-    if (image != null) {
-      setState(() {
-        _logoPath = image.path;
-      });
-    }
-  }
-
-  void _pickBrandColor() {
+  void _pickBrandColor(bool isArabic) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Pick Brand Color'),
+        title: Text(isArabic ? 'اختر لون العلامة التجارية' : 'Pick Brand Color'),
         content: SingleChildScrollView(
           child: ColorPicker(
             pickerColor: _brandColor,
@@ -426,11 +337,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(isArabic ? 'إلغاء' : 'Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Select'),
+            child: Text(isArabic ? 'اختيار' : 'Select'),
           ),
         ],
       ),
@@ -438,20 +349,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _saveCompanyInfo() {
+    final settings = context.read<SettingsProvider>();
+    final isArabic = settings.locale.languageCode == 'ar';
+
     final company = Company(
-      name: _companyNameController.text,
-      address: _companyAddressController.text,
-      phone: _companyPhoneController.text,
-      email: _companyEmailController.text,
-      logo: _logoPath,
-      taxId: _companyTaxIdController.text.isNotEmpty ? _companyTaxIdController.text : null,
+      name: _companyNameController.text.trim(),
+      address: _companyAddressController.text.trim(),
+      phone: _companyPhoneController.text.trim(),
+      email: _companyEmailController.text.trim(),
+      taxId: _companyTaxIdController.text.trim().isNotEmpty
+          ? _companyTaxIdController.text.trim()
+          : null,
       brandColor: _brandColor,
     );
 
-    context.read<SettingsProvider>().setDefaultCompany(company);
+    settings.setDefaultCompany(company);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Company information saved')),
+      SnackBar(
+        content: Text(isArabic ? 'تم حفظ معلومات الشركة' : 'Company information saved'),
+      ),
     );
   }
 
