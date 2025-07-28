@@ -1,0 +1,491 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../../data/models/invoice.dart';
+
+class InvoicePreview extends StatelessWidget {
+  final Invoice invoice;
+
+  const InvoicePreview({Key? key, required this.invoice}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.grey[200],
+      child: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 800),
+          margin: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(40),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(context),
+                  const SizedBox(height: 40),
+                  _buildInvoiceInfo(context),
+                  const SizedBox(height: 40),
+                  _buildPartyInfo(context),
+                  const SizedBox(height: 40),
+                  _buildItemsTable(context),
+                  const SizedBox(height: 40),
+                  _buildTotals(context),
+                  if (invoice.notes.isNotEmpty) ...[
+                    const SizedBox(height: 40),
+                    _buildNotes(context),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'فاتورة',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: invoice.company.brandColor ?? Theme.of(context).primaryColor,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                invoice.company.name,
+                style: Theme.of(context).textTheme.titleLarge,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 16),
+        if (invoice.company.logo != null)
+          Container(
+            width: 80,
+            height: 80,
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey[300]!),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Center(
+              child: Icon(Icons.image, size: 40, color: Colors.grey),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildInvoiceInfo(BuildContext context) {
+    final dateFormat = DateFormat('dd/MM/yyyy');
+    final dueDate = invoice.date.add(Duration(days: invoice.paymentTerms.dueDays));
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.grey[50],
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Use column layout for narrow screens
+          if (constraints.maxWidth < 400) {
+            return Column(
+              children: [
+                _buildInfoItem('رقم الفاتورة', invoice.invoiceNumber),
+                const SizedBox(height: 12),
+                _buildInfoItem('تاريخ الفاتورة', dateFormat.format(invoice.date)),
+                const SizedBox(height: 12),
+                _buildInfoItem('تاريخ الاستحقاق', dateFormat.format(dueDate)),
+              ],
+            );
+          }
+
+          // Use row layout for wider screens
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(child: _buildInfoItem('رقم الفاتورة', invoice.invoiceNumber)),
+              const SizedBox(width: 16),
+              Expanded(child: _buildInfoItem('تاريخ الفاتورة', dateFormat.format(invoice.date))),
+              const SizedBox(width: 16),
+              Expanded(child: _buildInfoItem('تاريخ الاستحقاق', dateFormat.format(dueDate))),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildInfoItem(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(color: Colors.grey[600], fontSize: 12),
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPartyInfo(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Use column layout for narrow screens
+        if (constraints.maxWidth < 500) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildPartyColumn('من', _buildCompanyInfo()),
+              const SizedBox(height: 24),
+              _buildPartyColumn('إلى', _buildClientInfo()),
+            ],
+          );
+        }
+
+        // Use row layout for wider screens
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _buildPartyColumn('من', _buildCompanyInfo())),
+            const SizedBox(width: 24),
+            Expanded(child: _buildPartyColumn('إلى', _buildClientInfo())),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildPartyColumn(String title, Widget content) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: Colors.grey[600],
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        content,
+      ],
+    );
+  }
+
+  Widget _buildCompanyInfo() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          invoice.company.name,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          invoice.company.address,
+          overflow: TextOverflow.ellipsis,
+          maxLines: 2,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          invoice.company.phone,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          invoice.company.email,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (invoice.company.taxId != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            'الرقم الضريبي: ${invoice.company.taxId}',
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildClientInfo() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          invoice.client.name,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          invoice.client.address,
+          overflow: TextOverflow.ellipsis,
+          maxLines: 2,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          invoice.client.phone,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          invoice.client.email,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (invoice.client.taxId != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            'الرقم الضريبي: ${invoice.client.taxId}',
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildItemsTable(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // For very narrow screens, show a simplified list instead of table
+        if (constraints.maxWidth < 400) {
+          return _buildItemsList();
+        }
+
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: Table(
+              border: TableBorder(
+                horizontalInside: BorderSide(color: Colors.grey[300]!),
+                bottom: BorderSide(color: Colors.grey[300]!),
+              ),
+              columnWidths: const {
+                0: FlexColumnWidth(3),
+                1: FlexColumnWidth(1),
+                2: FlexColumnWidth(1.5),
+                3: FlexColumnWidth(1.5),
+              },
+              children: [
+                TableRow(
+                  decoration: BoxDecoration(
+                    color: Colors.grey[100],
+                  ),
+                  children: [
+                    _buildTableHeader('الوصف'),
+                    _buildTableHeader('الكمية', align: TextAlign.center),
+                    _buildTableHeader('السعر', align: TextAlign.right),
+                    _buildTableHeader('المجموع', align: TextAlign.right),
+                  ],
+                ),
+                ...invoice.items.map((item) => TableRow(
+                  children: [
+                    _buildTableCell(item.description),
+                    _buildTableCell(item.quantity.toString(), align: TextAlign.center),
+                    _buildTableCell(
+                      NumberFormat.currency(symbol: 'ر.س', locale: 'ar').format(item.unitPrice),
+                      align: TextAlign.right,
+                    ),
+                    _buildTableCell(
+                      NumberFormat.currency(symbol: 'ر.س', locale: 'ar').format(item.total),
+                      align: TextAlign.right,
+                    ),
+                  ],
+                )),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildItemsList() {
+    return Column(
+      children: invoice.items.map((item) {
+        final currencyFormat = NumberFormat.currency(symbol: 'ر.س', locale: 'ar');
+        return Container(
+          padding: const EdgeInsets.all(12),
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey[300]!),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.description,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('الكمية: ${item.quantity}'),
+                  Text('السعر: ${currencyFormat.format(item.unitPrice)}'),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('المجموع:'),
+                  Text(
+                    currencyFormat.format(item.total),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildTableHeader(String text, {TextAlign align = TextAlign.left}) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Text(
+        text,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+        textAlign: align,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Widget _buildTableCell(String text, {TextAlign align = TextAlign.left}) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Text(
+        text,
+        textAlign: align,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Widget _buildTotals(BuildContext context) {
+    final currencyFormat = NumberFormat.currency(symbol: 'ر.س', locale: 'ar');
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 300),
+        child: Column(
+          children: [
+            _buildTotalRow('المجموع الفرعي', currencyFormat.format(invoice.subtotal)),
+            if (invoice.taxRate > 0)
+              _buildTotalRow(
+                'الضريبة (${invoice.taxRate}%)',
+                currencyFormat.format(invoice.taxAmount),
+              ),
+            if (invoice.discount > 0)
+              _buildTotalRow(
+                'الخصم (${invoice.discount}%)',
+                '- ${currencyFormat.format(invoice.discountAmount)}',
+              ),
+            const Divider(),
+            _buildTotalRow(
+              'المجموع',
+              currencyFormat.format(invoice.total),
+              isTotal: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTotalRow(String label, String value, {bool isTotal = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
+                fontSize: isTotal ? 18 : 14,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
+                fontSize: isTotal ? 18 : 14,
+              ),
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNotes(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'ملاحظات',
+          style: TextStyle(
+            color: Colors.grey[600],
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          invoice.notes,
+          overflow: TextOverflow.ellipsis,
+          maxLines: 5,
+        ),
+      ],
+    );
+  }
+}
