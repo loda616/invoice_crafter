@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import '../providers/settings_provider.dart';
 import '../../data/models/invoice.dart';
 
 class InvoiceForm extends StatefulWidget {
@@ -77,30 +79,38 @@ class _InvoiceFormState extends State<InvoiceForm> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildSectionTitle('تفاصيل الفاتورة'),
-            _buildInvoiceDetailsSection(),
-            const SizedBox(height: 24),
-            _buildSectionTitle('معلومات الشركة'),
-            _buildCompanySection(),
-            const SizedBox(height: 24),
-            _buildSectionTitle('معلومات العميل'),
-            _buildClientSection(),
-            const SizedBox(height: 24),
-            _buildSectionTitle('بنود الفاتورة'),
-            _buildItemsSection(),
-            const SizedBox(height: 24),
-            _buildSectionTitle('معلومات إضافية'),
-            _buildAdditionalSection(),
-          ],
-        ),
-      ),
+    return Consumer<SettingsProvider>(
+      builder: (context, settings, _) {
+        final isArabic = settings.locale.languageCode == 'ar';
+
+        return Directionality(
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSectionTitle(isArabic ? 'تفاصيل الفاتورة' : 'Invoice Details'),
+                _buildInvoiceDetailsSection(isArabic),
+                const SizedBox(height: 24),
+                _buildSectionTitle(isArabic ? 'معلومات الشركة' : 'Company Information'),
+                _buildCompanySection(isArabic),
+                const SizedBox(height: 16),
+                _buildSyncWithSettingsButton(settings, isArabic),
+                const SizedBox(height: 24),
+                _buildSectionTitle(isArabic ? 'معلومات العميل' : 'Client Information'),
+                _buildClientSection(isArabic),
+                const SizedBox(height: 24),
+                _buildSectionTitle(isArabic ? 'بنود الفاتورة' : 'Invoice Items'),
+                _buildItemsSection(isArabic),
+                const SizedBox(height: 24),
+                _buildSectionTitle(isArabic ? 'معلومات إضافية' : 'Additional Information'),
+                _buildAdditionalSection(isArabic),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -116,7 +126,43 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildInvoiceDetailsSection() {
+  Widget _buildSyncWithSettingsButton(SettingsProvider settings, bool isArabic) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        icon: const Icon(Icons.sync),
+        label: Text(isArabic ? 'مزامنة مع إعدادات الشركة' : 'Sync with Company Settings'),
+        onPressed: () {
+          final company = settings.defaultCompany;
+          if (company != null) {
+            setState(() {
+              _companyNameController.text = company.name;
+              _companyAddressController.text = company.address;
+              _companyPhoneController.text = company.phone;
+              _companyEmailController.text = company.email;
+            });
+            _updateInvoice();
+
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(isArabic ? 'تم مزامنة معلومات الشركة' : 'Company information synced'),
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(isArabic ? 'لا توجد معلومات شركة محفوظة' : 'No company information saved'),
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          }
+        },
+      ),
+    );
+  }
+
+  Widget _buildInvoiceDetailsSection(bool isArabic) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -124,14 +170,14 @@ class _InvoiceFormState extends State<InvoiceForm> {
           children: [
             TextField(
               controller: _invoiceNumberController,
-              decoration: const InputDecoration(
-                labelText: 'رقم الفاتورة',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'رقم الفاتورة' : 'Invoice Number',
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             ListTile(
-              title: const Text('تاريخ الفاتورة'),
+              title: Text(isArabic ? 'تاريخ الفاتورة' : 'Invoice Date'),
               subtitle: Text(
                 '${widget.invoice.date.day}/${widget.invoice.date.month}/${widget.invoice.date.year}',
               ),
@@ -156,7 +202,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildCompanySection() {
+  Widget _buildCompanySection(bool isArabic) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -164,17 +210,17 @@ class _InvoiceFormState extends State<InvoiceForm> {
           children: [
             TextField(
               controller: _companyNameController,
-              decoration: const InputDecoration(
-                labelText: 'اسم الشركة',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'اسم الشركة' : 'Company Name',
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _companyAddressController,
-              decoration: const InputDecoration(
-                labelText: 'العنوان',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'العنوان' : 'Address',
+                border: const OutlineInputBorder(),
               ),
               maxLines: 2,
             ),
@@ -184,9 +230,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
                 Expanded(
                   child: TextField(
                     controller: _companyPhoneController,
-                    decoration: const InputDecoration(
-                      labelText: 'رقم الهاتف',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: isArabic ? 'رقم الهاتف' : 'Phone Number',
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -194,9 +240,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
                 Expanded(
                   child: TextField(
                     controller: _companyEmailController,
-                    decoration: const InputDecoration(
-                      labelText: 'البريد الإلكتروني',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: isArabic ? 'البريد الإلكتروني' : 'Email Address',
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -208,7 +254,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildClientSection() {
+  Widget _buildClientSection(bool isArabic) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -216,17 +262,17 @@ class _InvoiceFormState extends State<InvoiceForm> {
           children: [
             TextField(
               controller: _clientNameController,
-              decoration: const InputDecoration(
-                labelText: 'اسم العميل',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'اسم العميل' : 'Client Name',
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _clientAddressController,
-              decoration: const InputDecoration(
-                labelText: 'العنوان',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'العنوان' : 'Address',
+                border: const OutlineInputBorder(),
               ),
               maxLines: 2,
             ),
@@ -236,9 +282,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
                 Expanded(
                   child: TextField(
                     controller: _clientPhoneController,
-                    decoration: const InputDecoration(
-                      labelText: 'رقم الهاتف',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: isArabic ? 'رقم الهاتف' : 'Phone Number',
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -246,9 +292,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
                 Expanded(
                   child: TextField(
                     controller: _clientEmailController,
-                    decoration: const InputDecoration(
-                      labelText: 'البريد الإلكتروني',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: isArabic ? 'البريد الإلكتروني' : 'Email Address',
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -260,17 +306,17 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildItemsSection() {
+  Widget _buildItemsSection(bool isArabic) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            ..._items.asMap().entries.map((entry) => _buildItemRow(entry.key)),
+            ..._items.asMap().entries.map((entry) => _buildItemRow(entry.key, isArabic)),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               icon: const Icon(Icons.add),
-              label: const Text('إضافة صنف'),
+              label: Text(isArabic ? 'إضافة صنف' : 'Add Item'),
               onPressed: _addItem,
             ),
           ],
@@ -279,7 +325,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildItemRow(int index) {
+  Widget _buildItemRow(int index, bool isArabic) {
     if (index >= _itemControllers.length) return const SizedBox.shrink();
 
     final controllers = _itemControllers[index];
@@ -292,9 +338,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
             flex: 3,
             child: TextField(
               controller: controllers[0],
-              decoration: const InputDecoration(
-                labelText: 'الوصف',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'الوصف' : 'Description',
+                border: const OutlineInputBorder(),
               ),
               onChanged: (value) => _updateItem(index, description: value),
             ),
@@ -303,9 +349,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
           Expanded(
             child: TextField(
               controller: controllers[1],
-              decoration: const InputDecoration(
-                labelText: 'الكمية',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'الكمية' : 'Quantity',
+                border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
@@ -316,9 +362,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
           Expanded(
             child: TextField(
               controller: controllers[2],
-              decoration: const InputDecoration(
-                labelText: 'السعر',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'السعر' : 'Price',
+                border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
@@ -335,7 +381,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildAdditionalSection() {
+  Widget _buildAdditionalSection(bool isArabic) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -346,9 +392,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
                 Expanded(
                   child: TextField(
                     controller: _taxRateController,
-                    decoration: const InputDecoration(
-                      labelText: 'معدل الضريبة (%)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: isArabic ? 'معدل الضريبة (%)' : 'Tax Rate (%)',
+                      border: const OutlineInputBorder(),
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
@@ -358,9 +404,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
                 Expanded(
                   child: TextField(
                     controller: _discountController,
-                    decoration: const InputDecoration(
-                      labelText: 'الخصم (%)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: isArabic ? 'الخصم (%)' : 'Discount (%)',
+                      border: const OutlineInputBorder(),
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
@@ -371,9 +417,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
             const SizedBox(height: 16),
             TextField(
               controller: _notesController,
-              decoration: const InputDecoration(
-                labelText: 'ملاحظات',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: isArabic ? 'ملاحظات' : 'Notes',
+                border: const OutlineInputBorder(),
               ),
               maxLines: 3,
             ),
@@ -430,6 +476,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
   }
 
   void _updateInvoice() {
+    final settings = context.read<SettingsProvider>();
+    final currentBrandColor = settings.defaultCompany?.brandColor;
+
     final updatedInvoice = Invoice(
       id: widget.invoice.id,
       invoiceNumber: _invoiceNumberController.text,
@@ -441,7 +490,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
         email: _companyEmailController.text,
         logo: widget.invoice.company.logo,
         taxId: widget.invoice.company.taxId,
-        brandColor: widget.invoice.company.brandColor,
+        brandColor: currentBrandColor ?? widget.invoice.company.brandColor,
       ),
       client: Client(
         id: widget.invoice.client.id,
@@ -463,6 +512,9 @@ class _InvoiceFormState extends State<InvoiceForm> {
   }
 
   void _updateInvoiceWithDate(DateTime date) {
+    final settings = context.read<SettingsProvider>();
+    final currentBrandColor = settings.defaultCompany?.brandColor;
+
     final updatedInvoice = Invoice(
       id: widget.invoice.id,
       invoiceNumber: _invoiceNumberController.text,
@@ -474,7 +526,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
         email: _companyEmailController.text,
         logo: widget.invoice.company.logo,
         taxId: widget.invoice.company.taxId,
-        brandColor: widget.invoice.company.brandColor,
+        brandColor: currentBrandColor ?? widget.invoice.company.brandColor,
       ),
       client: Client(
         id: widget.invoice.client.id,
