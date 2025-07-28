@@ -36,11 +36,18 @@ class InvoiceCraftApp extends StatelessWidget {
                 Locale('ar', 'SA'), // Arabic
               ],
 
+              // Modern TextDirection handling - set at app level
+              builder: (context, child) {
+                return Directionality(
+                  textDirection: settings.locale.languageCode == 'ar'
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  child: child!,
+                );
+              },
+
               home: const HomeScreen(),
               debugShowCheckedModeBanner: false,
-
-              // Remove the custom builder that forces RTL
-              // Let the localization handle text direction properly
             );
           },
         );

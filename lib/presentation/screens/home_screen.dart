@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_builder/responsive_builder.dart';
+import 'package:provider/provider.dart';
+import '../providers/settings_provider.dart';
 import 'invoice_list_screen.dart';
 import 'invoice_editor_screen.dart';
 import 'settings_screen.dart';
@@ -22,70 +24,73 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ResponsiveBuilder(
-      builder: (context, sizingInformation) {
-        if (sizingInformation.deviceScreenType == DeviceScreenType.desktop) {
-          return _buildDesktopLayout();
-        } else {
-          return _buildMobileLayout();
-        }
+    return Consumer<SettingsProvider>(
+      builder: (context, settings, _) {
+        final isArabic = settings.locale.languageCode == 'ar';
+
+        return ResponsiveBuilder(
+          builder: (context, sizingInformation) {
+            if (sizingInformation.deviceScreenType == DeviceScreenType.desktop) {
+              return _buildDesktopLayout(isArabic);
+            } else {
+              return _buildMobileLayout(isArabic);
+            }
+          },
+        );
       },
     );
   }
 
-  Widget _buildDesktopLayout() {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        body: Row(
-          children: [
-            NavigationRail(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-              labelType: NavigationRailLabelType.all,
-              destinations: const [
-                NavigationRailDestination(
-                  icon: Icon(Icons.list_alt),
-                  label: Text('الفواتير'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.add_box),
-                  label: Text('فاتورة جديدة'),
-                ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.settings),
-                  label: Text('الإعدادات'),
-                ),
-              ],
-            ),
-            const VerticalDivider(thickness: 1, width: 1),
-            Expanded(
-              child: _mobileScreens[_selectedIndex],
-            ),
-          ],
-        ),
+  Widget _buildDesktopLayout(bool isArabic) {
+    return Scaffold(
+      body: Row(
+        children: [
+          NavigationRail(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+            labelType: NavigationRailLabelType.all,
+            destinations: [
+              NavigationRailDestination(
+                icon: const Icon(Icons.list_alt),
+                label: Text(isArabic ? 'الفواتير' : 'Invoices'),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.add_box),
+                label: Text(isArabic ? 'فاتورة جديدة' : 'New Invoice'),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.settings),
+                label: Text(isArabic ? 'الإعدادات' : 'Settings'),
+              ),
+            ],
+          ),
+          const VerticalDivider(thickness: 1, width: 1),
+          Expanded(
+            child: _mobileScreens[_selectedIndex],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildMobileLayout() {
+  Widget _buildMobileLayout(bool isArabic) {
     return Scaffold(
       body: _mobileScreens[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.list_alt),
-            label: 'الفواتير',
+            icon: const Icon(Icons.list_alt),
+            label: isArabic ? 'الفواتير' : 'Invoices',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.add_box),
-            label: 'جديد',
+            icon: const Icon(Icons.add_box),
+            label: isArabic ? 'جديد' : 'New',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'الإعدادات',
+            icon: const Icon(Icons.settings),
+            label: isArabic ? 'الإعدادات' : 'Settings',
           ),
         ],
       ),
