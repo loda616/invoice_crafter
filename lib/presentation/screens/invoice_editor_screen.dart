@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:responsive_builder/responsive_builder.dart';
+import '../../core/localization/app_localizations.dart';
 import '../providers/invoice_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/invoice_form.dart' hide SizedBox;
@@ -30,7 +31,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
   Invoice _createNewInvoice() {
     final settings = context.read<SettingsProvider>();
     final company = settings.getCompanyForInvoice();
-    final isArabic = settings.locale.languageCode == 'ar';
+    final localizations = AppLocalizations.of(context)!;
 
     return Invoice(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -39,10 +40,10 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
       company: company,
       client: Client(
         id: '1',
-        name: isArabic ? 'اسم العميل' : 'Client Name',
-        address: isArabic ? 'عنوان العميل' : 'Client Address',
-        phone: isArabic ? 'رقم هاتف العميل' : 'Client Phone',
-        email: isArabic ? 'بريد العميل' : 'Client Email',
+        name: localizations.translate('client_name') ?? 'Client Name',
+        address: localizations.translate('client_address') ?? 'Client Address',
+        phone: localizations.translate('client_phone') ?? 'Client Phone',
+        email: localizations.translate('client_email') ?? 'Client Email',
       ),
       items: [],
       paymentTerms: PaymentTerms(dueDays: 30),
@@ -53,28 +54,24 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
   Widget build(BuildContext context) {
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
-        final isArabic = settings.locale.languageCode == 'ar';
-
-        return Directionality(
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-          child: ResponsiveBuilder(
-            builder: (context, sizingInformation) {
-              if (sizingInformation.deviceScreenType == DeviceScreenType.desktop) {
-                return _buildDesktopLayout(isArabic);
-              } else {
-                return _buildMobileLayout(isArabic);
-              }
-            },
-          ),
+        return ResponsiveBuilder(
+          builder: (context, sizingInformation) {
+            if (sizingInformation.deviceScreenType == DeviceScreenType.desktop) {
+              return _buildDesktopLayout();
+            } else {
+              return _buildMobileLayout();
+            }
+          },
         );
       },
     );
   }
 
-  Widget _buildDesktopLayout(bool isArabic) {
+  Widget _buildDesktopLayout() {
+    final localizations = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isArabic ? 'محرر الفاتورة' : 'Invoice Editor'),
+        title: Text(localizations.translate('invoice_editor')!),
         actions: [
           IconButton(
             icon: const Icon(Icons.save),
@@ -83,7 +80,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
           const SizedBox(width: 8),
           ElevatedButton.icon(
             icon: const Icon(Icons.picture_as_pdf),
-            label: Text(isArabic ? 'إنشاء PDF' : 'Generate PDF'),
+            label: Text(localizations.translate('generate_pdf')!),
             onPressed: _generatePDF,
           ),
           const SizedBox(width: 16),
@@ -112,10 +109,11 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
     );
   }
 
-  Widget _buildMobileLayout(bool isArabic) {
+  Widget _buildMobileLayout() {
+    final localizations = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isArabic ? 'محرر الفاتورة' : 'Invoice Editor'),
+        title: Text(localizations.translate('invoice_editor')!),
         actions: [
           IconButton(
             icon: const Icon(Icons.save),
@@ -134,9 +132,9 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildPageIndicator(isArabic ? 'تحرير' : 'Edit', 0),
+                _buildPageIndicator(localizations.translate('edit')!, 0),
                 const SizedBox(width: 16),
-                _buildPageIndicator(isArabic ? 'معاينة' : 'Preview', 1),
+                _buildPageIndicator(localizations.translate('preview')!, 1),
               ],
             ),
           ),
@@ -190,13 +188,11 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
   }
 
   void _saveInvoice() {
-    final settings = context.read<SettingsProvider>();
-    final isArabic = settings.locale.languageCode == 'ar';
-
+    final localizations = AppLocalizations.of(context)!;
     context.read<InvoiceProvider>().saveInvoice(_currentInvoice);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(isArabic ? 'تم حفظ الفاتورة بنجاح' : 'Invoice saved successfully'),
+        content: Text(localizations.translate('invoice_saved_successfully')!),
       ),
     );
   }

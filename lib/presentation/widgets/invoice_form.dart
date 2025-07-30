@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../../core/localization/app_localizations.dart';
 import '../providers/settings_provider.dart';
 import '../../data/models/invoice.dart';
 
@@ -79,35 +80,31 @@ class _InvoiceFormState extends State<InvoiceForm> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
-        final isArabic = settings.locale.languageCode == 'ar';
-
-        return Directionality(
-          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildSectionTitle(isArabic ? 'تفاصيل الفاتورة' : 'Invoice Details'),
-                _buildInvoiceDetailsSection(isArabic),
-                const SizedBox(height: 24),
-                _buildSectionTitle(isArabic ? 'معلومات الشركة' : 'Company Information'),
-                _buildCompanySection(isArabic),
-                const SizedBox(height: 16),
-                _buildSyncWithSettingsButton(settings, isArabic),
-                const SizedBox(height: 24),
-                _buildSectionTitle(isArabic ? 'معلومات العميل' : 'Client Information'),
-                _buildClientSection(isArabic),
-                const SizedBox(height: 24),
-                _buildSectionTitle(isArabic ? 'بنود الفاتورة' : 'Invoice Items'),
-                _buildItemsSection(isArabic),
-                const SizedBox(height: 24),
-                _buildSectionTitle(isArabic ? 'معلومات إضافية' : 'Additional Information'),
-                _buildAdditionalSection(isArabic),
-              ],
-            ),
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildSectionTitle(localizations.translate('invoice_details')!),
+              _buildInvoiceDetailsSection(),
+              const SizedBox(height: 24),
+              _buildSectionTitle(localizations.translate('company_details')!),
+              _buildCompanySection(),
+              const SizedBox(height: 16),
+              _buildSyncWithSettingsButton(settings),
+              const SizedBox(height: 24),
+              _buildSectionTitle(localizations.translate('client_details')!),
+              _buildClientSection(),
+              const SizedBox(height: 24),
+              _buildSectionTitle(localizations.translate('items')!),
+              _buildItemsSection(),
+              const SizedBox(height: 24),
+              _buildSectionTitle(localizations.translate('additional_information')!),
+              _buildAdditionalSection(),
+            ],
           ),
         );
       },
@@ -126,12 +123,13 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildSyncWithSettingsButton(SettingsProvider settings, bool isArabic) {
+  Widget _buildSyncWithSettingsButton(SettingsProvider settings) {
+    final localizations = AppLocalizations.of(context)!;
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton.icon(
         icon: const Icon(Icons.sync),
-        label: Text(isArabic ? 'مزامنة مع إعدادات الشركة' : 'Sync with Company Settings'),
+        label: Text(localizations.translate('sync_with_company_settings')!),
         onPressed: () {
           final company = settings.defaultCompany;
           if (company != null) {
@@ -145,14 +143,14 @@ class _InvoiceFormState extends State<InvoiceForm> {
 
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(isArabic ? 'تم مزامنة معلومات الشركة' : 'Company information synced'),
+                content: Text(localizations.translate('company_info_synced')!),
                 duration: const Duration(seconds: 2),
               ),
             );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(isArabic ? 'لا توجد معلومات شركة محفوظة' : 'No company information saved'),
+                content: Text(localizations.translate('no_company_info_saved')!),
                 duration: const Duration(seconds: 2),
               ),
             );
@@ -162,7 +160,8 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildInvoiceDetailsSection(bool isArabic) {
+  Widget _buildInvoiceDetailsSection() {
+    final localizations = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -171,13 +170,13 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _invoiceNumberController,
               decoration: InputDecoration(
-                labelText: isArabic ? 'رقم الفاتورة' : 'Invoice Number',
+                labelText: localizations.translate('invoice_number'),
                 border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             ListTile(
-              title: Text(isArabic ? 'تاريخ الفاتورة' : 'Invoice Date'),
+              title: Text(localizations.translate('invoice_date')!),
               subtitle: Text(
                 '${widget.invoice.date.day}/${widget.invoice.date.month}/${widget.invoice.date.year}',
               ),
@@ -202,7 +201,8 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildCompanySection(bool isArabic) {
+  Widget _buildCompanySection() {
+    final localizations = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -211,7 +211,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _companyNameController,
               decoration: InputDecoration(
-                labelText: isArabic ? 'اسم الشركة' : 'Company Name',
+                labelText: localizations.translate('company_name'),
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -219,7 +219,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _companyAddressController,
               decoration: InputDecoration(
-                labelText: isArabic ? 'العنوان' : 'Address',
+                labelText: localizations.translate('address'),
                 border: const OutlineInputBorder(),
               ),
               maxLines: 2,
@@ -231,7 +231,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _companyPhoneController,
                     decoration: InputDecoration(
-                      labelText: isArabic ? 'رقم الهاتف' : 'Phone Number',
+                      labelText: localizations.translate('phone_number'),
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -241,7 +241,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _companyEmailController,
                     decoration: InputDecoration(
-                      labelText: isArabic ? 'البريد الإلكتروني' : 'Email Address',
+                      labelText: localizations.translate('email_address'),
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -254,7 +254,8 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildClientSection(bool isArabic) {
+  Widget _buildClientSection() {
+    final localizations = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -263,7 +264,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _clientNameController,
               decoration: InputDecoration(
-                labelText: isArabic ? 'اسم العميل' : 'Client Name',
+                labelText: localizations.translate('client_name'),
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -271,7 +272,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _clientAddressController,
               decoration: InputDecoration(
-                labelText: isArabic ? 'العنوان' : 'Address',
+                labelText: localizations.translate('address'),
                 border: const OutlineInputBorder(),
               ),
               maxLines: 2,
@@ -283,7 +284,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _clientPhoneController,
                     decoration: InputDecoration(
-                      labelText: isArabic ? 'رقم الهاتف' : 'Phone Number',
+                      labelText: localizations.translate('phone_number'),
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -293,7 +294,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _clientEmailController,
                     decoration: InputDecoration(
-                      labelText: isArabic ? 'البريد الإلكتروني' : 'Email Address',
+                      labelText: localizations.translate('email_address'),
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -306,17 +307,18 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildItemsSection(bool isArabic) {
+  Widget _buildItemsSection() {
+    final localizations = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            ..._items.asMap().entries.map((entry) => _buildItemRow(entry.key, isArabic)),
+            ..._items.asMap().entries.map((entry) => _buildItemRow(entry.key)),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               icon: const Icon(Icons.add),
-              label: Text(isArabic ? 'إضافة صنف' : 'Add Item'),
+              label: Text(localizations.translate('add_item')!),
               onPressed: _addItem,
             ),
           ],
@@ -325,10 +327,11 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildItemRow(int index, bool isArabic) {
+  Widget _buildItemRow(int index) {
     if (index >= _itemControllers.length) return const SizedBox.shrink();
 
     final controllers = _itemControllers[index];
+    final localizations = AppLocalizations.of(context)!;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -339,7 +342,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             child: TextField(
               controller: controllers[0],
               decoration: InputDecoration(
-                labelText: isArabic ? 'الوصف' : 'Description',
+                labelText: localizations.translate('description'),
                 border: const OutlineInputBorder(),
               ),
               onChanged: (value) => _updateItem(index, description: value),
@@ -350,7 +353,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             child: TextField(
               controller: controllers[1],
               decoration: InputDecoration(
-                labelText: isArabic ? 'الكمية' : 'Quantity',
+                labelText: localizations.translate('quantity'),
                 border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -363,7 +366,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             child: TextField(
               controller: controllers[2],
               decoration: InputDecoration(
-                labelText: isArabic ? 'السعر' : 'Price',
+                labelText: localizations.translate('price'),
                 border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -381,7 +384,8 @@ class _InvoiceFormState extends State<InvoiceForm> {
     );
   }
 
-  Widget _buildAdditionalSection(bool isArabic) {
+  Widget _buildAdditionalSection() {
+    final localizations = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -393,7 +397,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _taxRateController,
                     decoration: InputDecoration(
-                      labelText: isArabic ? 'معدل الضريبة (%)' : 'Tax Rate (%)',
+                      labelText: '${localizations.translate('tax_rate')} (%)',
                       border: const OutlineInputBorder(),
                     ),
                     keyboardType: TextInputType.number,
@@ -405,7 +409,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _discountController,
                     decoration: InputDecoration(
-                      labelText: isArabic ? 'الخصم (%)' : 'Discount (%)',
+                      labelText: '${localizations.translate('discount')} (%)',
                       border: const OutlineInputBorder(),
                     ),
                     keyboardType: TextInputType.number,
@@ -418,7 +422,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _notesController,
               decoration: InputDecoration(
-                labelText: isArabic ? 'ملاحظات' : 'Notes',
+                labelText: localizations.translate('notes'),
                 border: const OutlineInputBorder(),
               ),
               maxLines: 3,

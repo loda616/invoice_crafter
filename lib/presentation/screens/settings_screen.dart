@@ -1,7 +1,7 @@
-// presentation/screens/settings_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import '../../core/localization/app_localizations.dart';
 import '../providers/settings_provider.dart';
 import '../../data/models/invoice.dart';
 
@@ -44,22 +44,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
-        return Directionality(
-          textDirection: settings.locale.languageCode == 'ar'
-              ? TextDirection.rtl
-              : TextDirection.ltr,
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text(settings.locale.languageCode == 'ar' ? 'الإعدادات' : 'Settings'),
-            ),
-            body: SingleChildScrollView(
-              child: Column(
-                children: [
-                  _buildAppearanceSection(settings),
-                  _buildCompanySection(settings),
-                  _buildAboutSection(settings),
-                ],
-              ),
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(AppLocalizations.of(context)!.translate('settings')!),
+          ),
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                _buildAppearanceSection(settings),
+                _buildCompanySection(settings),
+                _buildAboutSection(settings),
+              ],
             ),
           ),
         );
@@ -68,8 +63,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildAppearanceSection(SettingsProvider settings) {
-    final isArabic = settings.locale.languageCode == 'ar';
-
     return Card(
       margin: const EdgeInsets.all(16),
       child: Padding(
@@ -78,7 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              isArabic ? 'المظهر' : 'Appearance',
+              AppLocalizations.of(context)!.translate('appearance')!,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -86,15 +79,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.brightness_6),
-              title: Text(isArabic ? 'المظهر' : 'Theme'),
-              subtitle: Text(_getThemeName(settings.themeMode, isArabic)),
+              title: Text(AppLocalizations.of(context)!.translate('theme')!),
+              subtitle: Text(_getThemeName(settings.themeMode)),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => _showThemeDialog(settings),
             ),
             ListTile(
               leading: const Icon(Icons.language),
-              title: Text(isArabic ? 'اللغة' : 'Language'),
-              subtitle: Text(settings.locale.languageCode == 'ar' ? 'العربية' : 'English'),
+              title: Text(AppLocalizations.of(context)!.translate('language')!),
+              subtitle: Text(AppLocalizations.of(context)!.translate(settings.locale.languageCode) ?? ''),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => _showLanguageDialog(settings),
             ),
@@ -105,8 +98,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildCompanySection(SettingsProvider settings) {
-    final isArabic = settings.locale.languageCode == 'ar';
-
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Padding(
@@ -118,14 +109,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  isArabic ? 'معلومات الشركة' : 'Company Information',
+                  AppLocalizations.of(context)!.translate('company_details')!,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 TextButton(
                   onPressed: _saveCompanyInfo,
-                  child: Text(isArabic ? 'حفظ' : 'Save'),
+                  child: Text(AppLocalizations.of(context)!.translate('save')!),
                 ),
               ],
             ),
@@ -133,7 +124,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: _companyNameController,
               decoration: InputDecoration(
-                labelText: isArabic ? 'اسم الشركة' : 'Company Name',
+                labelText: AppLocalizations.of(context)!.translate('name')!,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -141,7 +132,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: _companyAddressController,
               decoration: InputDecoration(
-                labelText: isArabic ? 'العنوان' : 'Address',
+                labelText: AppLocalizations.of(context)!.translate('address')!,
                 border: const OutlineInputBorder(),
               ),
               maxLines: 2,
@@ -153,7 +144,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: TextField(
                     controller: _companyPhoneController,
                     decoration: InputDecoration(
-                      labelText: isArabic ? 'رقم الهاتف' : 'Phone',
+                      labelText: AppLocalizations.of(context)!.translate('phone')!,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -163,7 +154,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: TextField(
                     controller: _companyEmailController,
                     decoration: InputDecoration(
-                      labelText: isArabic ? 'البريد الإلكتروني' : 'Email',
+                      labelText: AppLocalizations.of(context)!.translate('email')!,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -174,7 +165,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: _companyTaxIdController,
               decoration: InputDecoration(
-                labelText: isArabic ? 'الرقم الضريبي (اختياري)' : 'Tax ID (Optional)',
+                labelText: "${AppLocalizations.of(context)!.translate('tax')} ID (${AppLocalizations.of(context)!.translate('optional')})",
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -188,10 +179,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              title: Text(isArabic ? 'لون العلامة التجارية' : 'Brand Color'),
+              title: Text(AppLocalizations.of(context)!.translate('brand_color')!),
               subtitle: Text('#${_brandColor.value.toRadixString(16).substring(2).toUpperCase()}'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () => _pickBrandColor(isArabic),
+              onTap: _pickBrandColor,
             ),
           ],
         ),
@@ -200,8 +191,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildAboutSection(SettingsProvider settings) {
-    final isArabic = settings.locale.languageCode == 'ar';
-
     return Card(
       margin: const EdgeInsets.all(16),
       child: Padding(
@@ -210,7 +199,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              isArabic ? 'حول التطبيق' : 'About',
+              AppLocalizations.of(context)!.translate('about')!,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -218,12 +207,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.info),
-              title: Text(isArabic ? 'الإصدار' : 'Version'),
+              title: Text(AppLocalizations.of(context)!.translate('version')!),
               subtitle: const Text('1.0.0'),
             ),
             ListTile(
               leading: const Icon(Icons.help),
-              title: Text(isArabic ? 'المساعدة والدعم' : 'Help & Support'),
+              title: Text(AppLocalizations.of(context)!.translate('help_support')!),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () {
                 // Show help
@@ -231,7 +220,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.privacy_tip),
-              title: Text(isArabic ? 'سياسة الخصوصية' : 'Privacy Policy'),
+              title: Text(AppLocalizations.of(context)!.translate('privacy_policy')!),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () {
                 // Show privacy policy
@@ -243,29 +232,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  String _getThemeName(ThemeMode mode, bool isArabic) {
+  String _getThemeName(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:
-        return isArabic ? 'افتراضي النظام' : 'System Default';
+        return AppLocalizations.of(context)!.translate('system_mode')!;
       case ThemeMode.light:
-        return isArabic ? 'فاتح' : 'Light';
+        return AppLocalizations.of(context)!.translate('light_mode')!;
       case ThemeMode.dark:
-        return isArabic ? 'داكن' : 'Dark';
+        return AppLocalizations.of(context)!.translate('dark_mode')!;
     }
   }
 
   void _showThemeDialog(SettingsProvider settings) {
-    final isArabic = settings.locale.languageCode == 'ar';
-
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(isArabic ? 'اختر المظهر' : 'Choose Theme'),
+        title: Text(AppLocalizations.of(context)!.translate('choose_theme')!),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: ThemeMode.values.map((mode) {
             return RadioListTile<ThemeMode>(
-              title: Text(_getThemeName(mode, isArabic)),
+              title: Text(_getThemeName(mode)),
               value: mode,
               groupValue: settings.themeMode,
               onChanged: (value) {
@@ -282,17 +269,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showLanguageDialog(SettingsProvider settings) {
-    final isArabic = settings.locale.languageCode == 'ar';
-
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(isArabic ? 'اختر اللغة' : 'Choose Language'),
+        title: Text(AppLocalizations.of(context)!.translate('choose_language')!),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             RadioListTile<String>(
-              title: const Text('English'),
+              title: Text(AppLocalizations.of(context)!.translate('english')!),
               value: 'en',
               groupValue: settings.locale.languageCode,
               onChanged: (value) {
@@ -303,7 +288,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
             RadioListTile<String>(
-              title: const Text('العربية'),
+              title: Text(AppLocalizations.of(context)!.translate('arabic')!),
               value: 'ar',
               groupValue: settings.locale.languageCode,
               onChanged: (value) {
@@ -319,11 +304,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  void _pickBrandColor(bool isArabic) {
+  void _pickBrandColor() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(isArabic ? 'اختر لون العلامة التجارية' : 'Pick Brand Color'),
+        title: Text(AppLocalizations.of(context)!.translate('pick_brand_color')!),
         content: SingleChildScrollView(
           child: ColorPicker(
             pickerColor: _brandColor,
@@ -337,11 +322,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(isArabic ? 'إلغاء' : 'Cancel'),
+            child: Text(AppLocalizations.of(context)!.translate('cancel')!),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(isArabic ? 'اختيار' : 'Select'),
+            child: Text(AppLocalizations.of(context)!.translate('select')!),
           ),
         ],
       ),
@@ -350,7 +335,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _saveCompanyInfo() {
     final settings = context.read<SettingsProvider>();
-    final isArabic = settings.locale.languageCode == 'ar';
 
     final company = Company(
       name: _companyNameController.text.trim(),
@@ -367,7 +351,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(isArabic ? 'تم حفظ معلومات الشركة' : 'Company information saved'),
+        content: Text(AppLocalizations.of(context)!.translate('company_info_saved')!),
       ),
     );
   }

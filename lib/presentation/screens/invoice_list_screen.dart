@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import '../../core/localization/app_localizations.dart';
 import '../providers/invoice_provider.dart';
 import '../../data/models/invoice.dart';
 import 'invoice_editor_screen.dart';
@@ -18,9 +19,10 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('الفواتير'),
+        title: Text(localizations.translate('invoices')!),
       ),
       body: Column(
         children: [
@@ -45,12 +47,13 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
   }
 
   Widget _buildSearchBar() {
+    final localizations = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
-          hintText: 'البحث في الفواتير...',
+          hintText: localizations.translate('search_invoices'),
           prefixIcon: const Icon(Icons.search),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
@@ -62,6 +65,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
   }
 
   Widget _buildInvoiceList() {
+    final localizations = AppLocalizations.of(context)!;
     return Consumer<InvoiceProvider>(
       builder: (context, provider, _) {
         if (provider.isLoading) {
@@ -74,8 +78,8 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         }
 
         if (invoices.isEmpty) {
-          return const Center(
-            child: Text('لا توجد فواتير'),
+          return Center(
+            child: Text(localizations.translate('no_invoices_found')!),
           );
         }
 
@@ -93,6 +97,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
   Widget _buildInvoiceCard(Invoice invoice) {
     final dateFormat = DateFormat('dd/MM/yyyy');
     final currencyFormat = NumberFormat.currency(symbol: invoice.currency);
+    final localizations = AppLocalizations.of(context)!;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -163,21 +168,21 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                       PopupMenuButton<String>(
                         onSelected: (value) => _handleInvoiceAction(value, invoice),
                         itemBuilder: (context) => [
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'edit',
-                            child: Text('تعديل'),
+                            child: Text(localizations.translate('edit')!),
                           ),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'pdf',
-                            child: Text('إنشاء PDF'),
+                            child: Text(localizations.translate('generate_pdf')!),
                           ),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'print',
-                            child: Text('طباعة'),
+                            child: Text(localizations.translate('print')!),
                           ),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'delete',
-                            child: Text('حذف'),
+                            child: Text(localizations.translate('delete')!),
                           ),
                         ],
                       ),
@@ -194,6 +199,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
 
 
   void _showFilterMenu() {
+    final localizations = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       builder: (context) {
@@ -205,9 +211,9 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'تصفية حسب الحالة',
-                    style: TextStyle(
+                  Text(
+                    localizations.translate('filter_by_status')!,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -217,7 +223,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                     spacing: 8,
                     children: [
                       FilterChip(
-                        label: const Text('الكل'),
+                        label: Text(localizations.translate('all')!),
                         selected: _filterStatus == null,
                         onSelected: (selected) {
                           setState(() => _filterStatus = null);
@@ -226,27 +232,8 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                         },
                       ),
                       ...InvoiceStatus.values.map((status) {
-                        String statusLabel;
-                        switch (status) {
-                          case InvoiceStatus.draft:
-                            statusLabel = 'مسودة';
-                            break;
-                          case InvoiceStatus.sent:
-                            statusLabel = 'مرسلة';
-                            break;
-                          case InvoiceStatus.paid:
-                            statusLabel = 'مدفوعة';
-                            break;
-                          case InvoiceStatus.overdue:
-                            statusLabel = 'متأخرة';
-                            break;
-                          case InvoiceStatus.cancelled:
-                            statusLabel = 'ملغاة';
-                            break;
-                        }
-
                         return FilterChip(
-                          label: Text(statusLabel),
+                          label: Text(localizations.translate(status.name)!),
                           selected: _filterStatus == status,
                           onSelected: (selected) {
                             setState(() => _filterStatus = selected ? status : null);
@@ -268,6 +255,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
 
   void _handleInvoiceAction(String action, Invoice invoice) {
     final provider = context.read<InvoiceProvider>();
+    final localizations = AppLocalizations.of(context)!;
 
     switch (action) {
       case 'edit':
@@ -282,7 +270,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         provider.generatePDF(invoice).then((success) {
           if (!success) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('فشل في إنشاء PDF')),
+              SnackBar(content: Text(localizations.translate('failed_to_generate_pdf')!)),
             );
           }
         });
@@ -291,7 +279,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         provider.printInvoice(invoice).then((success) {
           if (!success) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('فشل في الطباعة')),
+              SnackBar(content: Text(localizations.translate('failed_to_print')!)),
             );
           }
         });
@@ -300,12 +288,12 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('حذف الفاتورة'),
-            content: const Text('هل أنت متأكد من حذف هذه الفاتورة؟'),
+            title: Text(localizations.translate('delete_invoice')!),
+            content: Text(localizations.translate('are_you_sure_delete_invoice')!),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('إلغاء'),
+                child: Text(localizations.translate('cancel')!),
               ),
               TextButton(
                 onPressed: () {
@@ -313,12 +301,12 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                     Navigator.pop(context);
                     if (!success) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('فشل في حذف الفاتورة')),
+                        SnackBar(content: Text(localizations.translate('failed_to_delete_invoice')!)),
                       );
                     }
                   });
                 },
-                child: const Text('حذف'),
+                child: Text(localizations.translate('delete')!),
               ),
             ],
           ),
