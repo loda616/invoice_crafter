@@ -33,7 +33,6 @@ class AppTheme {
 
   // Design Tokens
   static const spacing = _Spacing();
-  static const typography = _Typography();
   static const shadows = _Shadows();
   static const borderRadius = _BorderRadius();
 
@@ -185,7 +184,7 @@ class AppTheme {
         space: 1,
       ),
 
-      // Text Theme
+      // Text Theme (using default Flutter fonts)
       textTheme: const TextTheme(
         displayLarge: TextStyle(
           fontSize: 32,
@@ -331,7 +330,7 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
 
-      // Similar button themes adapted for dark mode...
+      // Button themes (same styles as light theme but colors adapt to dark mode)
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           elevation: 0,
@@ -344,7 +343,7 @@ class AppTheme {
         ),
       ),
 
-      // Dark theme text theme
+      // Text Theme (using default Flutter fonts)
       textTheme: const TextTheme(
         displayLarge: TextStyle(
           fontSize: 32,
@@ -358,7 +357,41 @@ class AppTheme {
           color: Colors.white,
           letterSpacing: -0.25,
         ),
-        // ... continue with other text styles adapted for dark theme
+        displaySmall: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+        headlineLarge: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+        headlineMedium: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+        headlineSmall: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+        titleLarge: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+        titleMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Colors.white,
+        ),
+        titleSmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFFB3B3B3),
+        ),
         bodyLarge: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w400,
@@ -372,6 +405,21 @@ class AppTheme {
         bodySmall: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w400,
+          color: Color(0xFF999999),
+        ),
+        labelLarge: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: Colors.white,
+        ),
+        labelMedium: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFFB3B3B3),
+        ),
+        labelSmall: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w500,
           color: Color(0xFF999999),
         ),
       ),
@@ -393,25 +441,18 @@ class AppTheme {
 class _Spacing {
   const _Spacing();
 
-  static const double xs = 4.0;
-  static const double sm = 8.0;
-  static const double md = 16.0;
-  static const double lg = 24.0;
-  static const double xl = 32.0;
-  static const double xxl = 48.0;
-}
-
-class _Typography {
-  const _Typography();
-
-  static const String primaryFont = 'Inter'; // Modern font
-  static const String arabicFont = 'Amiri'; // For Arabic text
+  final double xs = 4.0;
+  final double sm = 8.0;
+  final double md = 16.0;
+  final double lg = 24.0;
+  final double xl = 32.0;
+  final double xxl = 48.0;
 }
 
 class _Shadows {
   const _Shadows();
 
-  static const List<BoxShadow> sm = [
+  final List<BoxShadow> sm = const [
     BoxShadow(
       color: Color(0x0F000000),
       blurRadius: 3,
@@ -419,7 +460,7 @@ class _Shadows {
     ),
   ];
 
-  static const List<BoxShadow> md = [
+  final List<BoxShadow> md = const [
     BoxShadow(
       color: Color(0x14000000),
       blurRadius: 6,
@@ -427,7 +468,7 @@ class _Shadows {
     ),
   ];
 
-  static const List<BoxShadow> lg = [
+  final List<BoxShadow> lg = const [
     BoxShadow(
       color: Color(0x19000000),
       blurRadius: 15,
@@ -439,9 +480,9 @@ class _Shadows {
 class _BorderRadius {
   const _BorderRadius();
 
-  static const double sm = 4.0;
-  static const double md = 8.0;
-  static const double lg = 12.0;
-  static const double xl = 16.0;
-  static const double xxl = 24.0;
+  final double sm = 4.0;
+  final double md = 8.0;
+  final double lg = 12.0;
+  final double xl = 16.0;
+  final double xxl = 24.0;
 }
