@@ -87,7 +87,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ListTile(
               leading: const Icon(Icons.language),
               title: Text(AppLocalizations.of(context)!.translate('language')!),
-              subtitle: Text(AppLocalizations.of(context)!.translate(settings.locale.languageCode) ?? ''),
+              subtitle: Text(AppLocalizations.of(context)!.translate(settings.locale.languageCode) ?? settings.locale.languageCode),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => _showLanguageDialog(settings),
             ),

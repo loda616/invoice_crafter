@@ -170,19 +170,19 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                         itemBuilder: (context) => [
                           PopupMenuItem(
                             value: 'edit',
-                            child: Text(localizations.translate('edit')!),
+                            child: Text(localizations.translate('edit') ?? 'Edit'),
                           ),
                           PopupMenuItem(
                             value: 'pdf',
-                            child: Text(localizations.translate('generate_pdf')!),
+                            child: Text(localizations.translate('generate_pdf') ?? 'Generate PDF'),
                           ),
                           PopupMenuItem(
                             value: 'print',
-                            child: Text(localizations.translate('print')!),
+                            child: Text(localizations.translate('print') ?? 'Print'),
                           ),
                           PopupMenuItem(
                             value: 'delete',
-                            child: Text(localizations.translate('delete')!),
+                            child: Text(localizations.translate('delete') ?? 'Delete'),
                           ),
                         ],
                       ),

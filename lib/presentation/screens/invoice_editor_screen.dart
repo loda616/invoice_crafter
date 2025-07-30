@@ -23,9 +23,13 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
   int _currentPage = 0;
 
   @override
-  void initState() {
-    super.initState();
-    _currentInvoice = widget.invoice ?? _createNewInvoice();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.invoice == null) {
+      _currentInvoice = _createNewInvoice();
+    } else {
+      _currentInvoice = widget.invoice!;
+    }
   }
 
   Invoice _createNewInvoice() {
