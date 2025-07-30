@@ -42,11 +42,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    if (localizations == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
         return Scaffold(
           appBar: AppBar(
-            title: Text(AppLocalizations.of(context)!.translate('settings')!),
+            title: Text(localizations.translate('settings') ?? 'Settings'),
           ),
           body: SingleChildScrollView(
             child: Column(

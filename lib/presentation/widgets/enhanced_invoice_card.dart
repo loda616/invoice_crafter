@@ -18,6 +18,10 @@ class EnhancedInvoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    if (localizations == null) {
+      return const SizedBox.shrink();
+    }
     final dateFormat = DateFormat('dd/MM/yyyy');
     final currencyFormat = NumberFormat.currency(symbol: invoice.currency);
     final theme = Theme.of(context);

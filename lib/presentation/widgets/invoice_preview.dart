@@ -12,6 +12,10 @@ class InvoicePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    if (localizations == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
         return Container(

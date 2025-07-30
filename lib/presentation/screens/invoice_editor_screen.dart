@@ -114,10 +114,13 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
   }
 
   Widget _buildMobileLayout() {
-    final localizations = AppLocalizations.of(context)!;
+    final localizations = AppLocalizations.of(context);
+    if (localizations == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     return Scaffold(
       appBar: AppBar(
-        title: Text(localizations.translate('invoice_editor')!),
+        title: Text(localizations.translate('invoice_editor') ?? 'Invoice Editor'),
         actions: [
           IconButton(
             icon: const Icon(Icons.save),

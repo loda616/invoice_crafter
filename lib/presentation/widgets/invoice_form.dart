@@ -80,7 +80,10 @@ class _InvoiceFormState extends State<InvoiceForm> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
+    final localizations = AppLocalizations.of(context);
+    if (localizations == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
         return SingleChildScrollView(

@@ -47,13 +47,16 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
   }
 
   Widget _buildSearchBar() {
-    final localizations = AppLocalizations.of(context)!;
+    final localizations = AppLocalizations.of(context);
+    if (localizations == null) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.all(16),
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
-          hintText: localizations.translate('search_invoices'),
+          hintText: localizations.translate('search_invoices') ?? 'Search Invoices...',
           prefixIcon: const Icon(Icons.search),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
@@ -65,7 +68,10 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
   }
 
   Widget _buildInvoiceList() {
-    final localizations = AppLocalizations.of(context)!;
+    final localizations = AppLocalizations.of(context);
+    if (localizations == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     return Consumer<InvoiceProvider>(
       builder: (context, provider, _) {
         if (provider.isLoading) {
