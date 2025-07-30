@@ -310,7 +310,7 @@ class InvoicePreview extends StatelessWidget {
       builder: (context, constraints) {
         // For very narrow screens, show a simplified list instead of table
         if (constraints.maxWidth < 400) {
-          return _buildItemsList();
+          return _buildItemsList(context);
         }
 
         return SingleChildScrollView(
@@ -362,7 +362,7 @@ class InvoicePreview extends StatelessWidget {
     );
   }
 
-  Widget _buildItemsList() {
+  Widget _buildItemsList(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     return Column(
       children: invoice.items.map((item) {
