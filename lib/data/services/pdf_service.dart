@@ -1,5 +1,6 @@
 // data/services/pdf_service.dart
 import 'dart:typed_data';
+import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -10,8 +11,10 @@ class PDFService {
   static Future<Uint8List> generateInvoicePDF(Invoice invoice) async {
     final pdf = pw.Document();
     // Arabic fonts
-    final arabicFont = await PdfGoogleFonts.amiriRegular();
-    final arabicBoldFont = await PdfGoogleFonts.amiriBold();
+    final fontData = await rootBundle.load('assets/fonts/Amiri-Regular.ttf');
+    final boldFontData = await rootBundle.load('assets/fonts/Amiri-Bold.ttf');
+    final arabicFont = pw.Font.ttf(fontData);
+    final arabicBoldFont = pw.Font.ttf(boldFontData);
 
     pdf.addPage(
       pw.MultiPage(
