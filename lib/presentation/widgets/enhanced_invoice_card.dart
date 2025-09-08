@@ -149,7 +149,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                localizations.translate('total_amount')!,
+                localizations.translate('total_amount') ?? 'Total Amount',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                 ),
@@ -169,7 +169,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              localizations.translate('creation_date')!,
+              localizations.translate('creation_date') ?? 'Creation Date',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               ),
@@ -194,14 +194,14 @@ class EnhancedInvoiceCard extends StatelessWidget {
         _buildInfoChip(
           context,
           icon: Icons.receipt_outlined,
-          label: '${invoice.items.length} ${localizations.translate('items')!}',
+          label: '${invoice.items.length} ${localizations.translate('items') ?? 'items'}',
         ),
         const SizedBox(width: 8),
         if (invoice.taxRate > 0)
           _buildInfoChip(
             context,
             icon: Icons.percent,
-            label: '${invoice.taxRate.toStringAsFixed(0)}% ${localizations.translate('tax')!}',
+            label: '${invoice.taxRate.toStringAsFixed(0)}% ${localizations.translate('tax') ?? 'Tax'}',
           ),
         const Spacer(),
         PopupMenuButton<String>(
@@ -215,7 +215,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               value: 'edit',
               child: ListTile(
                 leading: const Icon(Icons.edit_outlined),
-                title: Text(localizations.translate('edit')!),
+                title: Text(localizations.translate('edit') ?? 'Edit'),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -223,7 +223,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               value: 'pdf',
               child: ListTile(
                 leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: Text(localizations.translate('generate_pdf')!),
+                title: Text(localizations.translate('generate_pdf') ?? 'Generate PDF'),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -231,7 +231,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               value: 'share',
               child: ListTile(
                 leading: const Icon(Icons.share_outlined),
-                title: Text(localizations.translate('share')!),
+                title: Text(localizations.translate('share') ?? 'Share'),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -239,7 +239,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               value: 'print',
               child: ListTile(
                 leading: const Icon(Icons.print_outlined),
-                title: Text(localizations.translate('print')!),
+                title: Text(localizations.translate('print') ?? 'Print'),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -247,7 +247,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               value: 'delete',
               child: ListTile(
                 leading: const Icon(Icons.delete_outline, color: Colors.red),
-                title: Text(localizations.translate('delete')!, style: const TextStyle(color: Colors.red)),
+                title: Text(localizations.translate('delete') ?? 'Delete', style: const TextStyle(color: Colors.red)),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -299,15 +299,15 @@ class EnhancedInvoiceCard extends StatelessWidget {
   String _getStatusLabel(InvoiceStatus status, AppLocalizations localizations) {
     switch (status) {
       case InvoiceStatus.draft:
-        return localizations.translate('draft')!;
+        return localizations.translate('draft') ?? 'Draft';
       case InvoiceStatus.sent:
-        return localizations.translate('sent')!;
+        return localizations.translate('sent') ?? 'Sent';
       case InvoiceStatus.paid:
-        return localizations.translate('paid')!;
+        return localizations.translate('paid') ?? 'Paid';
       case InvoiceStatus.overdue:
-        return localizations.translate('overdue')!;
-      case InvoiceStatus.cancelled:
-        return localizations.translate('cancelled')!;
+        return localizations.translate('overdue') ?? 'Overdue';
+      case Invoice.cancelled:
+        return localizations.translate('cancelled') ?? 'Cancelled';
     }
   }
 }

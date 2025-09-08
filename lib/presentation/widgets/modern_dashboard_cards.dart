@@ -42,7 +42,7 @@ class ModernDashboardCards extends StatelessWidget {
           children: [
             _buildMetricCard(
               context,
-              title: localizations.translate('total_revenue')!,
+              title: localizations.translate('total_revenue') ?? 'Total Revenue',
               value: NumberFormat.currency(symbol: 'ر.س', locale: 'ar').format(totalRevenue),
               icon: Icons.trending_up,
               color: const Color(0xFF10B981),
@@ -51,7 +51,7 @@ class ModernDashboardCards extends StatelessWidget {
             ),
             _buildMetricCard(
               context,
-              title: localizations.translate('pending_revenue')!,
+              title: localizations.translate('pending_revenue') ?? 'Pending Revenue',
               value: NumberFormat.currency(symbol: 'ر.س', locale: 'ar').format(pendingRevenue),
               icon: Icons.schedule,
               color: const Color(0xFFF59E0B),
@@ -60,7 +60,7 @@ class ModernDashboardCards extends StatelessWidget {
             ),
             _buildMetricCard(
               context,
-              title: localizations.translate('total_invoices')!,
+              title: localizations.translate('total_invoices') ?? 'Total Invoices',
               value: totalInvoices.toString(),
               icon: Icons.receipt_long,
               color: const Color(0xFF3B82F6),
@@ -69,7 +69,7 @@ class ModernDashboardCards extends StatelessWidget {
             ),
             _buildMetricCard(
               context,
-              title: localizations.translate('overdue_invoices')!,
+              title: localizations.translate('overdue_invoices') ?? 'Overdue Invoices',
               value: overdueInvoices.toString(),
               icon: Icons.warning_amber,
               color: const Color(0xFFEF4444),
@@ -243,15 +243,15 @@ class StatusBadge extends StatelessWidget {
   String _getStatusLabel(String status, AppLocalizations localizations) {
     switch (status.toLowerCase()) {
       case 'draft':
-        return localizations.translate('draft')!;
+        return localizations.translate('draft') ?? 'Draft';
       case 'sent':
-        return localizations.translate('sent')!;
+        return localizations.translate('sent') ?? 'Sent';
       case 'paid':
-        return localizations.translate('paid')!;
+        return localizations.translate('paid') ?? 'Paid';
       case 'overdue':
-        return localizations.translate('overdue')!;
+        return localizations.translate('overdue') ?? 'Overdue';
       case 'cancelled':
-        return localizations.translate('cancelled')!;
+        return localizations.translate('cancelled') ?? 'Cancelled';
       default:
         return status;
     }

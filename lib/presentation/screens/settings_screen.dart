@@ -75,7 +75,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context)!.translate('appearance')!,
+              AppLocalizations.of(context)!.translate('appearance') ?? 'Appearance',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -83,14 +83,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.brightness_6),
-              title: Text(AppLocalizations.of(context)!.translate('theme')!),
+              title: Text(AppLocalizations.of(context)!.translate('theme') ?? 'Theme'),
               subtitle: Text(_getThemeName(settings.themeMode)),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => _showThemeDialog(settings),
             ),
             ListTile(
               leading: const Icon(Icons.language),
-              title: Text(AppLocalizations.of(context)!.translate('language')!),
+              title: Text(AppLocalizations.of(context)!.translate('language') ?? 'Language'),
               subtitle: Text(AppLocalizations.of(context)!.translate(settings.locale.languageCode) ?? settings.locale.languageCode),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => _showLanguageDialog(settings),
@@ -113,14 +113,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  AppLocalizations.of(context)!.translate('company_details')!,
+                  AppLocalizations.of(context)!.translate('company_details') ?? 'Company Details',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 TextButton(
                   onPressed: _saveCompanyInfo,
-                  child: Text(AppLocalizations.of(context)!.translate('save')!),
+                  child: Text(AppLocalizations.of(context)!.translate('save') ?? 'Save'),
                 ),
               ],
             ),
@@ -128,7 +128,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: _companyNameController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.translate('name')!,
+                labelText: AppLocalizations.of(context)!.translate('name') ?? 'Name',
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -136,7 +136,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: _companyAddressController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.translate('address')!,
+                labelText: AppLocalizations.of(context)!.translate('address') ?? 'Address',
                 border: const OutlineInputBorder(),
               ),
               maxLines: 2,
@@ -148,7 +148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: TextField(
                     controller: _companyPhoneController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.translate('phone')!,
+                      labelText: AppLocalizations.of(context)!.translate('phone') ?? 'Phone',
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -158,7 +158,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: TextField(
                     controller: _companyEmailController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.translate('email')!,
+                      labelText: AppLocalizations.of(context)!.translate('email') ?? 'Email',
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -169,7 +169,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: _companyTaxIdController,
               decoration: InputDecoration(
-                labelText: "${AppLocalizations.of(context)!.translate('tax')} ID (${AppLocalizations.of(context)!.translate('optional')})",
+                labelText: "${AppLocalizations.of(context)!.translate('tax') ?? 'Tax'} ID (${AppLocalizations.of(context)!.translate('optional') ?? 'optional'})",
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -183,7 +183,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              title: Text(AppLocalizations.of(context)!.translate('brand_color')!),
+              title: Text(AppLocalizations.of(context)!.translate('brand_color') ?? 'Brand Color'),
               subtitle: Text('#${_brandColor.value.toRadixString(16).substring(2).toUpperCase()}'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: _pickBrandColor,
@@ -203,7 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context)!.translate('about')!,
+              AppLocalizations.of(context)!.translate('about') ?? 'About',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -211,12 +211,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.info),
-              title: Text(AppLocalizations.of(context)!.translate('version')!),
+              title: Text(AppLocalizations.of(context)!.translate('version') ?? 'Version'),
               subtitle: const Text('1.0.0'),
             ),
             ListTile(
               leading: const Icon(Icons.help),
-              title: Text(AppLocalizations.of(context)!.translate('help_support')!),
+              title: Text(AppLocalizations.of(context)!.translate('help_support') ?? 'Help & Support'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () {
                 // Show help
@@ -224,7 +224,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.privacy_tip),
-              title: Text(AppLocalizations.of(context)!.translate('privacy_policy')!),
+              title: Text(AppLocalizations.of(context)!.translate('privacy_policy') ?? 'Privacy Policy'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () {
                 // Show privacy policy
@@ -239,11 +239,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _getThemeName(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:
-        return AppLocalizations.of(context)!.translate('system_mode')!;
+        return AppLocalizations.of(context)!.translate('system_mode') ?? 'System Mode';
       case ThemeMode.light:
-        return AppLocalizations.of(context)!.translate('light_mode')!;
+        return AppLocalizations.of(context)!.translate('light_mode') ?? 'Light Mode';
       case ThemeMode.dark:
-        return AppLocalizations.of(context)!.translate('dark_mode')!;
+        return AppLocalizations.of(context)!.translate('dark_mode') ?? 'Dark Mode';
     }
   }
 
@@ -251,7 +251,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.translate('choose_theme')!),
+        title: Text(AppLocalizations.of(context)!.translate('choose_theme') ?? 'Choose Theme'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: ThemeMode.values.map((mode) {
@@ -276,12 +276,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.translate('choose_language')!),
+        title: Text(AppLocalizations.of(context)!.translate('choose_language') ?? 'Choose Language'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             RadioListTile<String>(
-              title: Text(AppLocalizations.of(context)!.translate('english')!),
+              title: Text(AppLocalizations.of(context)!.translate('english') ?? 'English'),
               value: 'en',
               groupValue: settings.locale.languageCode,
               onChanged: (value) {
@@ -292,7 +292,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
             RadioListTile<String>(
-              title: Text(AppLocalizations.of(context)!.translate('arabic')!),
+              title: Text(AppLocalizations.of(context)!.translate('arabic') ?? 'Arabic'),
               value: 'ar',
               groupValue: settings.locale.languageCode,
               onChanged: (value) {
@@ -312,7 +312,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.translate('pick_brand_color')!),
+        title: Text(AppLocalizations.of(context)!.translate('pick_brand_color') ?? 'Pick Brand Color'),
         content: SingleChildScrollView(
           child: ColorPicker(
             pickerColor: _brandColor,
@@ -326,11 +326,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.translate('cancel')!),
+            child: Text(AppLocalizations.of(context)!.translate('cancel') ?? 'Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.translate('select')!),
+            child: Text(AppLocalizations.of(context)!.translate('select') ?? 'Select'),
           ),
         ],
       ),
@@ -355,7 +355,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(AppLocalizations.of(context)!.translate('company_info_saved')!),
+        content: Text(AppLocalizations.of(context)!.translate('company_info_saved') ?? 'Company info saved'),
       ),
     );
   }

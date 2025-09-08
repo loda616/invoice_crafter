@@ -22,7 +22,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
     final localizations = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(localizations.translate('invoices')!),
+        title: Text(localizations.translate('invoices') ?? 'Invoices'),
       ),
       body: Column(
         children: [
@@ -85,7 +85,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
 
         if (invoices.isEmpty) {
           return Center(
-            child: Text(localizations.translate('no_invoices_found')!),
+            child: Text(localizations.translate('no_invoices_found') ?? 'No invoices found'),
           );
         }
 
@@ -218,7 +218,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    localizations.translate('filter_by_status')!,
+                    localizations.translate('filter_by_status') ?? 'Filter by status',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -229,7 +229,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                     spacing: 8,
                     children: [
                       FilterChip(
-                        label: Text(localizations.translate('all')!),
+                        label: Text(localizations.translate('all') ?? 'All'),
                         selected: _filterStatus == null,
                         onSelected: (selected) {
                           setState(() => _filterStatus = null);
@@ -239,7 +239,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                       ),
                       ...InvoiceStatus.values.map((status) {
                         return FilterChip(
-                          label: Text(localizations.translate(status.name)!),
+                          label: Text(localizations.translate(status.name) ?? status.name),
                           selected: _filterStatus == status,
                           onSelected: (selected) {
                             setState(() => _filterStatus = selected ? status : null);
@@ -276,7 +276,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         provider.generatePDF(invoice).then((success) {
           if (!success) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(localizations.translate('failed_to_generate_pdf')!)),
+              SnackBar(content: Text(localizations.translate('failed_to_generate_pdf') ?? 'Failed to generate PDF')),
             );
           }
         });
@@ -285,7 +285,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         provider.printInvoice(invoice).then((success) {
           if (!success) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(localizations.translate('failed_to_print')!)),
+              SnackBar(content: Text(localizations.translate('failed_to_print') ?? 'Failed to print')),
             );
           }
         });
@@ -294,12 +294,12 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: Text(localizations.translate('delete_invoice')!),
-            content: Text(localizations.translate('are_you_sure_delete_invoice')!),
+            title: Text(localizations.translate('delete_invoice') ?? 'Delete Invoice'),
+            content: Text(localizations.translate('are_you_sure_delete_invoice') ?? 'Are you sure you want to delete this invoice?'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(localizations.translate('cancel')!),
+                child: Text(localizations.translate('cancel') ?? 'Cancel'),
               ),
               TextButton(
                 onPressed: () {
@@ -307,12 +307,12 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
                     Navigator.pop(context);
                     if (!success) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(localizations.translate('failed_to_delete_invoice')!)),
+                        SnackBar(content: Text(localizations.translate('failed_to_delete_invoice') ?? 'Failed to delete invoice')),
                       );
                     }
                   });
                 },
-                child: Text(localizations.translate('delete')!),
+                child: Text(localizations.translate('delete') ?? 'Delete'),
               ),
             ],
           ),

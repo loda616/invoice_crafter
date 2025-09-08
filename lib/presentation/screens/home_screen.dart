@@ -53,15 +53,15 @@ class _HomeScreenState extends State<HomeScreen> {
             destinations: [
               NavigationRailDestination(
                 icon: const Icon(Icons.list_alt),
-                label: Text(AppLocalizations.of(context)!.translate('invoices')!),
+                label: Text(AppLocalizations.of(context)!.translate('invoices') ?? 'Invoices'),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.add_box),
-                label: Text(AppLocalizations.of(context)!.translate('new_invoice')!),
+                label: Text(AppLocalizations.of(context)!.translate('new_invoice') ?? 'New Invoice'),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.settings),
-                label: Text(AppLocalizations.of(context)!.translate('settings')!),
+                label: Text(AppLocalizations.of(context)!.translate('settings') ?? 'Settings'),
               ),
             ],
           ),
@@ -83,15 +83,15 @@ class _HomeScreenState extends State<HomeScreen> {
         items: [
           BottomNavigationBarItem(
             icon: const Icon(Icons.list_alt),
-            label: AppLocalizations.of(context)!.translate('invoices')!,
+            label: AppLocalizations.of(context)!.translate('invoices') ?? 'Invoices',
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.add_box),
-            label: AppLocalizations.of(context)!.translate('new_invoice')!,
+            label: AppLocalizations.of(context)!.translate('new_invoice') ?? 'New Invoice',
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.settings),
-            label: AppLocalizations.of(context)!.translate('settings')!,
+            label: AppLocalizations.of(context)!.translate('settings') ?? 'Settings',
           ),
         ],
       ),
