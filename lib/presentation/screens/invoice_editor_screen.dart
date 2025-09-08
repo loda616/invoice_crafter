@@ -75,7 +75,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
     final localizations = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(localizations.translate('invoice_editor')!),
+        title: Text(localizations.translate('invoice_editor') ?? 'Invoice Editor'),
         actions: [
           IconButton(
             icon: const Icon(Icons.save),
@@ -84,7 +84,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
           const SizedBox(width: 8),
           ElevatedButton.icon(
             icon: const Icon(Icons.picture_as_pdf),
-            label: Text(localizations.translate('generate_pdf')!),
+            label: Text(localizations.translate('generate_pdf') ?? 'Generate PDF'),
             onPressed: _generatePDF,
           ),
           const SizedBox(width: 16),
@@ -139,9 +139,9 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildPageIndicator(localizations.translate('edit')!, 0),
+                _buildPageIndicator(localizations.translate('edit') ?? 'Edit', 0),
                 const SizedBox(width: 16),
-                _buildPageIndicator(localizations.translate('preview')!, 1),
+                _buildPageIndicator(localizations.translate('preview') ?? 'Preview', 1),
               ],
             ),
           ),
@@ -199,7 +199,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
     context.read<InvoiceProvider>().saveInvoice(_currentInvoice);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(localizations.translate('invoice_saved_successfully')!),
+        content: Text(localizations.translate('invoice_saved_successfully') ?? 'Invoice saved successfully'),
       ),
     );
   }
