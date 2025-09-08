@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/themes/app_theme.dart';
 
 class ModernDashboardCards extends StatelessWidget {
@@ -20,6 +21,10 @@ class ModernDashboardCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    if (localizations == null) {
+      return const SizedBox.shrink();
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         // Responsive grid based on available width
@@ -37,7 +42,7 @@ class ModernDashboardCards extends StatelessWidget {
           children: [
             _buildMetricCard(
               context,
-              title: 'إجمالي الإيرادات',
+              title: localizations.translate('total_revenue') ?? 'Total Revenue',
               value: NumberFormat.currency(symbol: 'ر.س', locale: 'ar').format(totalRevenue),
               icon: Icons.trending_up,
               color: const Color(0xFF10B981),
@@ -46,7 +51,7 @@ class ModernDashboardCards extends StatelessWidget {
             ),
             _buildMetricCard(
               context,
-              title: 'إيرادات معلقة',
+              title: localizations.translate('pending_revenue') ?? 'Pending Revenue',
               value: NumberFormat.currency(symbol: 'ر.س', locale: 'ar').format(pendingRevenue),
               icon: Icons.schedule,
               color: const Color(0xFFF59E0B),
@@ -55,7 +60,7 @@ class ModernDashboardCards extends StatelessWidget {
             ),
             _buildMetricCard(
               context,
-              title: 'إجمالي الفواتير',
+              title: localizations.translate('total_invoices') ?? 'Total Invoices',
               value: totalInvoices.toString(),
               icon: Icons.receipt_long,
               color: const Color(0xFF3B82F6),
@@ -64,7 +69,7 @@ class ModernDashboardCards extends StatelessWidget {
             ),
             _buildMetricCard(
               context,
-              title: 'فواتير متأخرة',
+              title: localizations.translate('overdue_invoices') ?? 'Overdue Invoices',
               value: overdueInvoices.toString(),
               icon: Icons.warning_amber,
               color: const Color(0xFFEF4444),
@@ -197,7 +202,8 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = AppTheme.getStatusColor(status);
-    final label = _getStatusLabel(status);
+    final localizations = AppLocalizations.of(context)!;
+    final label = _getStatusLabel(status, localizations);
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -234,18 +240,18 @@ class StatusBadge extends StatelessWidget {
     );
   }
 
-  String _getStatusLabel(String status) {
+  String _getStatusLabel(String status, AppLocalizations localizations) {
     switch (status.toLowerCase()) {
       case 'draft':
-        return 'مسودة';
+        return localizations.translate('draft') ?? 'Draft';
       case 'sent':
-        return 'مرسلة';
+        return localizations.translate('sent') ?? 'Sent';
       case 'paid':
-        return 'مدفوعة';
+        return localizations.translate('paid') ?? 'Paid';
       case 'overdue':
-        return 'متأخرة';
+        return localizations.translate('overdue') ?? 'Overdue';
       case 'cancelled':
-        return 'ملغاة';
+        return localizations.translate('cancelled') ?? 'Cancelled';
       default:
         return status;
     }

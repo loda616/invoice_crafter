@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:provider/provider.dart';
+import '../../core/localization/app_localizations.dart';
 import '../providers/settings_provider.dart';
 import 'invoice_list_screen.dart';
 import 'invoice_editor_screen.dart';
@@ -52,15 +53,15 @@ class _HomeScreenState extends State<HomeScreen> {
             destinations: [
               NavigationRailDestination(
                 icon: const Icon(Icons.list_alt),
-                label: Text(isArabic ? 'الفواتير' : 'Invoices'),
+                label: Text(AppLocalizations.of(context)!.translate('invoices') ?? 'Invoices'),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.add_box),
-                label: Text(isArabic ? 'فاتورة جديدة' : 'New Invoice'),
+                label: Text(AppLocalizations.of(context)!.translate('new_invoice') ?? 'New Invoice'),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.settings),
-                label: Text(isArabic ? 'الإعدادات' : 'Settings'),
+                label: Text(AppLocalizations.of(context)!.translate('settings') ?? 'Settings'),
               ),
             ],
           ),
@@ -82,15 +83,15 @@ class _HomeScreenState extends State<HomeScreen> {
         items: [
           BottomNavigationBarItem(
             icon: const Icon(Icons.list_alt),
-            label: isArabic ? 'الفواتير' : 'Invoices',
+            label: AppLocalizations.of(context)!.translate('invoices') ?? 'Invoices',
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.add_box),
-            label: isArabic ? 'جديد' : 'New',
+            label: AppLocalizations.of(context)!.translate('new_invoice') ?? 'New Invoice',
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.settings),
-            label: isArabic ? 'الإعدادات' : 'Settings',
+            label: AppLocalizations.of(context)!.translate('settings') ?? 'Settings',
           ),
         ],
       ),

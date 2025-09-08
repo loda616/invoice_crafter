@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../core/localization/app_localizations.dart';
 import '../providers/settings_provider.dart';
 import '../../data/models/invoice.dart';
 
@@ -11,10 +12,12 @@ class InvoicePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    if (localizations == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
-        final isArabic = settings.locale.languageCode == 'ar';
-
         return Container(
           color: Colors.grey[200],
           child: Center(
@@ -37,18 +40,18 @@ class InvoicePreview extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildHeader(context, isArabic),
+                      _buildHeader(context),
                       const SizedBox(height: 40),
-                      _buildInvoiceInfo(context, isArabic),
+                      _buildInvoiceInfo(context),
                       const SizedBox(height: 40),
-                      _buildPartyInfo(context, isArabic),
+                      _buildPartyInfo(context),
                       const SizedBox(height: 40),
-                      _buildItemsTable(context, isArabic),
+                      _buildItemsTable(context),
                       const SizedBox(height: 40),
-                      _buildTotals(context, isArabic),
+                      _buildTotals(context),
                       if (invoice.notes.isNotEmpty) ...[
                         const SizedBox(height: 40),
-                        _buildNotes(context, isArabic),
+                        _buildNotes(context),
                       ],
                     ],
                   ),
@@ -61,8 +64,9 @@ class InvoicePreview extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, bool isArabic) {
+  Widget _buildHeader(BuildContext context) {
     final brandColor = invoice.company.brandColor ?? Theme.of(context).primaryColor;
+    final localizations = AppLocalizations.of(context)!;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -74,7 +78,7 @@ class InvoicePreview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                isArabic ? 'فاتورة' : 'Invoice',
+                localizations.translate('invoice') ?? 'Invoice',
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: brandColor,
@@ -106,9 +110,10 @@ class InvoicePreview extends StatelessWidget {
     );
   }
 
-  Widget _buildInvoiceInfo(BuildContext context, bool isArabic) {
+  Widget _buildInvoiceInfo(BuildContext context) {
     final dateFormat = DateFormat('dd/MM/yyyy');
     final dueDate = invoice.date.add(Duration(days: invoice.paymentTerms.dueDays));
+    final localizations = AppLocalizations.of(context)!;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -123,17 +128,17 @@ class InvoicePreview extends StatelessWidget {
             return Column(
               children: [
                 _buildInfoItem(
-                    isArabic ? 'رقم الفاتورة' : 'Invoice Number',
+                    localizations.translate('invoice_number') ?? 'Invoice Number',
                     invoice.invoiceNumber
                 ),
                 const SizedBox(height: 12),
                 _buildInfoItem(
-                    isArabic ? 'تاريخ الفاتورة' : 'Invoice Date',
+                    localizations.translate('invoice_date') ?? 'Invoice Date',
                     dateFormat.format(invoice.date)
                 ),
                 const SizedBox(height: 12),
                 _buildInfoItem(
-                    isArabic ? 'تاريخ الاستحقاق' : 'Due Date',
+                    localizations.translate('due_date') ?? 'Due Date',
                     dateFormat.format(dueDate)
                 ),
               ],
@@ -145,17 +150,17 @@ class InvoicePreview extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(child: _buildInfoItem(
-                  isArabic ? 'رقم الفاتورة' : 'Invoice Number',
+                  localizations.translate('invoice_number') ?? 'Invoice Number',
                   invoice.invoiceNumber
               )),
               const SizedBox(width: 16),
               Expanded(child: _buildInfoItem(
-                  isArabic ? 'تاريخ الفاتورة' : 'Invoice Date',
+                  localizations.translate('invoice_date') ?? 'Invoice Date',
                   dateFormat.format(invoice.date)
               )),
               const SizedBox(width: 16),
               Expanded(child: _buildInfoItem(
-                  isArabic ? 'تاريخ الاستحقاق' : 'Due Date',
+                  localizations.translate('due_date') ?? 'Due Date',
                   dateFormat.format(dueDate)
               )),
             ],
@@ -184,7 +189,8 @@ class InvoicePreview extends StatelessWidget {
     );
   }
 
-  Widget _buildPartyInfo(BuildContext context, bool isArabic) {
+  Widget _buildPartyInfo(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
         // Use column layout for narrow screens
@@ -192,9 +198,9 @@ class InvoicePreview extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildPartyColumn(isArabic ? 'من' : 'From', _buildCompanyInfo()),
+              _buildPartyColumn(localizations.translate('from') ?? 'From', _buildCompanyInfo()),
               const SizedBox(height: 24),
-              _buildPartyColumn(isArabic ? 'إلى' : 'To', _buildClientInfo()),
+              _buildPartyColumn(localizations.translate('to') ?? 'To', _buildClientInfo()),
             ],
           );
         }
@@ -203,9 +209,9 @@ class InvoicePreview extends StatelessWidget {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _buildPartyColumn(isArabic ? 'من' : 'From', _buildCompanyInfo())),
+            Expanded(child: _buildPartyColumn(localizations.translate('from') ?? 'From', _buildCompanyInfo())),
             const SizedBox(width: 24),
-            Expanded(child: _buildPartyColumn(isArabic ? 'إلى' : 'To', _buildClientInfo())),
+            Expanded(child: _buildPartyColumn(localizations.translate('to') ?? 'To', _buildClientInfo())),
           ],
         );
       },
@@ -302,12 +308,13 @@ class InvoicePreview extends StatelessWidget {
     );
   }
 
-  Widget _buildItemsTable(BuildContext context, bool isArabic) {
+  Widget _buildItemsTable(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
         // For very narrow screens, show a simplified list instead of table
         if (constraints.maxWidth < 400) {
-          return _buildItemsList(isArabic);
+          return _buildItemsList(context);
         }
 
         return SingleChildScrollView(
@@ -331,10 +338,10 @@ class InvoicePreview extends StatelessWidget {
                     color: Colors.grey[100],
                   ),
                   children: [
-                    _buildTableHeader(isArabic ? 'الوصف' : 'Description'),
-                    _buildTableHeader(isArabic ? 'الكمية' : 'Quantity', align: TextAlign.center),
-                    _buildTableHeader(isArabic ? 'السعر' : 'Price', align: TextAlign.end),
-                    _buildTableHeader(isArabic ? 'المجموع' : 'Total', align: TextAlign.end),
+                    _buildTableHeader(localizations.translate('description') ?? 'Description'),
+                    _buildTableHeader(localizations.translate('quantity') ?? 'Quantity', align: TextAlign.center),
+                    _buildTableHeader(localizations.translate('price') ?? 'Price', align: TextAlign.end),
+                    _buildTableHeader(localizations.translate('total') ?? 'Total', align: TextAlign.end),
                   ],
                 ),
                 ...invoice.items.map((item) => TableRow(
@@ -359,7 +366,8 @@ class InvoicePreview extends StatelessWidget {
     );
   }
 
-  Widget _buildItemsList(bool isArabic) {
+  Widget _buildItemsList(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Column(
       children: invoice.items.map((item) {
         final currencyFormat = NumberFormat.currency(symbol: invoice.currency, locale: 'ar');
@@ -383,15 +391,15 @@ class InvoicePreview extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('${isArabic ? 'الكمية' : 'Quantity'}: ${item.quantity}'),
-                  Text('${isArabic ? 'السعر' : 'Price'}: ${currencyFormat.format(item.unitPrice)}'),
+                  Text('${localizations.translate('quantity') ?? 'Quantity'}: ${item.quantity}'),
+                  Text('${localizations.translate('price') ?? 'Price'}: ${currencyFormat.format(item.unitPrice)}'),
                 ],
               ),
               const SizedBox(height: 4),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(isArabic ? 'المجموع:' : 'Total:'),
+                  Text('${localizations.translate('total') ?? 'Total'}:'),
                   Text(
                     currencyFormat.format(item.total),
                     style: const TextStyle(fontWeight: FontWeight.bold),
@@ -428,8 +436,9 @@ class InvoicePreview extends StatelessWidget {
     );
   }
 
-  Widget _buildTotals(BuildContext context, bool isArabic) {
+  Widget _buildTotals(BuildContext context) {
     final currencyFormat = NumberFormat.currency(symbol: invoice.currency, locale: 'ar');
+    final localizations = AppLocalizations.of(context)!;
 
     return Align(
       alignment: AlignmentDirectional.centerEnd,
@@ -438,22 +447,22 @@ class InvoicePreview extends StatelessWidget {
         child: Column(
           children: [
             _buildTotalRow(
-                isArabic ? 'المجموع الفرعي' : 'Subtotal',
+                localizations.translate('subtotal') ?? 'Subtotal',
                 currencyFormat.format(invoice.subtotal)
             ),
             if (invoice.taxRate > 0)
               _buildTotalRow(
-                '${isArabic ? 'الضريبة' : 'Tax'} (${invoice.taxRate}%)',
+                '${localizations.translate('tax') ?? 'Tax'} (${invoice.taxRate}%)',
                 currencyFormat.format(invoice.taxAmount),
               ),
             if (invoice.discount > 0)
               _buildTotalRow(
-                '${isArabic ? 'الخصم' : 'Discount'} (${invoice.discount}%)',
+                '${localizations.translate('discount') ?? 'Discount'} (${invoice.discount}%)',
                 '- ${currencyFormat.format(invoice.discountAmount)}',
               ),
             const Divider(),
             _buildTotalRow(
-              isArabic ? 'المجموع' : 'Total',
+              localizations.translate('total') ?? 'Total',
               currencyFormat.format(invoice.total),
               isTotal: true,
             ),
@@ -496,12 +505,13 @@ class InvoicePreview extends StatelessWidget {
     );
   }
 
-  Widget _buildNotes(BuildContext context, bool isArabic) {
+  Widget _buildNotes(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          isArabic ? 'ملاحظات' : 'Notes',
+          localizations.translate('notes') ?? 'Notes',
           style: TextStyle(
             color: Colors.grey[600],
             fontSize: 12,
