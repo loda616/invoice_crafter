@@ -338,49 +338,58 @@ class _InvoiceFormState extends State<InvoiceForm> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
+      child: Column(
         children: [
-          Expanded(
-            flex: 3,
-            child: TextField(
-              controller: controllers[0],
-              decoration: InputDecoration(
-                labelText: localizations.translate('description') ?? 'Description',
-                border: const OutlineInputBorder(),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: controllers[0],
+                  decoration: InputDecoration(
+                    labelText: localizations.translate('description') ?? 'Description',
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: (value) => _updateItem(index, description: value),
+                  maxLines: null,
+                ),
               ),
-              onChanged: (value) => _updateItem(index, description: value),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: controllers[1],
-              decoration: InputDecoration(
-                labelText: localizations.translate('quantity') ?? 'Quantity',
-                border: const OutlineInputBorder(),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: const Icon(Icons.delete),
+                onPressed: () => _removeItem(index),
               ),
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
-              onChanged: (value) => _updateItem(index, quantity: double.tryParse(value) ?? 0),
-            ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: controllers[2],
-              decoration: InputDecoration(
-                labelText: localizations.translate('price') ?? 'Price',
-                border: const OutlineInputBorder(),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: controllers[1],
+                  decoration: InputDecoration(
+                    hintText: localizations.translate('quantity') ?? 'Quantity',
+                    border: const OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
+                  onChanged: (value) => _updateItem(index, quantity: double.tryParse(value) ?? 0),
+                ),
               ),
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
-              onChanged: (value) => _updateItem(index, unitPrice: double.tryParse(value) ?? 0),
-            ),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            icon: const Icon(Icons.delete),
-            onPressed: () => _removeItem(index),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: controllers[2],
+                  decoration: InputDecoration(
+                    hintText: localizations.translate('price') ?? 'Price',
+                    border: const OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
+                  onChanged: (value) => _updateItem(index, unitPrice: double.tryParse(value) ?? 0),
+                ),
+              ),
+            ],
           ),
         ],
       ),
