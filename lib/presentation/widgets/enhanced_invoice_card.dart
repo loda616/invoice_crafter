@@ -306,7 +306,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
         return localizations.translate('paid') ?? 'Paid';
       case InvoiceStatus.overdue:
         return localizations.translate('overdue') ?? 'Overdue';
-      case Invoice.cancelled:
+      case InvoiceStatus.cancelled:
         return localizations.translate('cancelled') ?? 'Cancelled';
     }
   }
