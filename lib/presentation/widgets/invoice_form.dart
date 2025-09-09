@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../../l10n/app_localizations.dart';
+import '../../../gen/strings.g.dart';
 import '../providers/settings_provider.dart';
 import '../../data/models/invoice.dart';
 
@@ -80,10 +80,6 @@ class _InvoiceFormState extends State<InvoiceForm> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    if (localizations == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
         return SingleChildScrollView(
@@ -91,21 +87,21 @@ class _InvoiceFormState extends State<InvoiceForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionTitle(localizations.translate('invoice_details') ?? 'Invoice Details'),
+              _buildSectionTitle(t.invoice_details),
               _buildInvoiceDetailsSection(),
               const SizedBox(height: 24),
-              _buildSectionTitle(localizations.translate('company_details') ?? 'Company Details'),
+              _buildSectionTitle(t.company_details),
               _buildCompanySection(),
               const SizedBox(height: 16),
               _buildSyncWithSettingsButton(settings),
               const SizedBox(height: 24),
-              _buildSectionTitle(localizations.translate('client_details') ?? 'Client Details'),
+              _buildSectionTitle(t.client_details),
               _buildClientSection(),
               const SizedBox(height: 24),
-              _buildSectionTitle(localizations.translate('items') ?? 'Items'),
+              _buildSectionTitle(t.items),
               _buildItemsSection(),
               const SizedBox(height: 24),
-              _buildSectionTitle(localizations.translate('additional_information') ?? 'Additional Information'),
+              _buildSectionTitle(t.additional_information),
               _buildAdditionalSection(),
             ],
           ),
@@ -127,12 +123,11 @@ class _InvoiceFormState extends State<InvoiceForm> {
   }
 
   Widget _buildSyncWithSettingsButton(SettingsProvider settings) {
-    final localizations = AppLocalizations.of(context)!;
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton.icon(
         icon: const Icon(Icons.sync),
-        label: Text(localizations.translate('sync_with_company_settings') ?? 'Sync with Company Settings'),
+        label: Text(t.sync_with_company_settings),
         onPressed: () {
           final company = settings.defaultCompany;
           if (company != null) {
@@ -146,14 +141,14 @@ class _InvoiceFormState extends State<InvoiceForm> {
 
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(localizations.translate('company_info_synced') ?? 'Company info synced'),
+                content: Text(t.company_info_synced),
                 duration: const Duration(seconds: 2),
               ),
             );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(localizations.translate('no_company_info_saved') ?? 'No company info saved'),
+                content: Text(t.no_company_info_saved),
                 duration: const Duration(seconds: 2),
               ),
             );
@@ -164,7 +159,6 @@ class _InvoiceFormState extends State<InvoiceForm> {
   }
 
   Widget _buildInvoiceDetailsSection() {
-    final localizations = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -173,13 +167,13 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _invoiceNumberController,
               decoration: InputDecoration(
-                labelText: localizations.translate('invoice_number') ?? 'Invoice Number',
+                labelText: t.invoice_number,
                 border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             ListTile(
-              title: Text(localizations.translate('invoice_date') ?? 'Invoice Date'),
+              title: Text(t.invoice_date),
               subtitle: Text(
                 '${widget.invoice.date.day}/${widget.invoice.date.month}/${widget.invoice.date.year}',
               ),
@@ -205,7 +199,6 @@ class _InvoiceFormState extends State<InvoiceForm> {
   }
 
   Widget _buildCompanySection() {
-    final localizations = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -214,7 +207,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _companyNameController,
               decoration: InputDecoration(
-                labelText: localizations.translate('company_name') ?? 'Company Name',
+                labelText: t.company_name,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -222,7 +215,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _companyAddressController,
               decoration: InputDecoration(
-                labelText: localizations.translate('address') ?? 'Address',
+                labelText: t.address,
                 border: const OutlineInputBorder(),
               ),
               maxLines: 2,
@@ -234,7 +227,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _companyPhoneController,
                     decoration: InputDecoration(
-                      labelText: localizations.translate('phone_number') ?? 'Phone Number',
+                      labelText: t.phone_number,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -244,7 +237,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _companyEmailController,
                     decoration: InputDecoration(
-                      labelText: localizations.translate('email_address') ?? 'Email Address',
+                      labelText: t.email_address,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -258,7 +251,6 @@ class _InvoiceFormState extends State<InvoiceForm> {
   }
 
   Widget _buildClientSection() {
-    final localizations = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -267,7 +259,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _clientNameController,
               decoration: InputDecoration(
-                labelText: localizations.translate('client_name') ?? 'Client Name',
+                labelText: t.client_name,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -275,7 +267,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _clientAddressController,
               decoration: InputDecoration(
-                labelText: localizations.translate('address') ?? 'Address',
+                labelText: t.address,
                 border: const OutlineInputBorder(),
               ),
               maxLines: 2,
@@ -287,7 +279,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _clientPhoneController,
                     decoration: InputDecoration(
-                      labelText: localizations.translate('phone_number') ?? 'Phone Number',
+                      labelText: t.phone_number,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -297,7 +289,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _clientEmailController,
                     decoration: InputDecoration(
-                      labelText: localizations.translate('email_address') ?? 'Email Address',
+                      labelText: t.email_address,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -311,7 +303,6 @@ class _InvoiceFormState extends State<InvoiceForm> {
   }
 
   Widget _buildItemsSection() {
-    final localizations = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -321,7 +312,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             const SizedBox(height: 16),
             ElevatedButton.icon(
               icon: const Icon(Icons.add),
-              label: Text(localizations.translate('add_item') ?? 'Add Item'),
+              label: Text(t.add_item),
               onPressed: _addItem,
             ),
           ],
@@ -334,7 +325,6 @@ class _InvoiceFormState extends State<InvoiceForm> {
     if (index >= _itemControllers.length) return const SizedBox.shrink();
 
     final controllers = _itemControllers[index];
-    final localizations = AppLocalizations.of(context)!;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -347,7 +337,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                 child: TextField(
                   controller: controllers[0],
                   decoration: InputDecoration(
-                    labelText: localizations.translate('description') ?? 'Description',
+                    labelText: t.description,
                     border: const OutlineInputBorder(),
                   ),
                   onChanged: (value) => _updateItem(index, description: value),
@@ -368,7 +358,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                 child: TextField(
                   controller: controllers[1],
                   decoration: InputDecoration(
-                    hintText: localizations.translate('quantity') ?? 'Quantity',
+                    hintText: t.quantity,
                     border: const OutlineInputBorder(),
                   ),
                   keyboardType: TextInputType.number,
@@ -381,7 +371,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                 child: TextField(
                   controller: controllers[2],
                   decoration: InputDecoration(
-                    hintText: localizations.translate('price') ?? 'Price',
+                    hintText: t.price,
                     border: const OutlineInputBorder(),
                   ),
                   keyboardType: TextInputType.number,
@@ -397,7 +387,6 @@ class _InvoiceFormState extends State<InvoiceForm> {
   }
 
   Widget _buildAdditionalSection() {
-    final localizations = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -409,7 +398,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _taxRateController,
                     decoration: InputDecoration(
-                      labelText: '${localizations.translate('tax_rate') ?? 'Tax Rate'} (%)',
+                      labelText: '${t.tax_rate} (%)',
                       border: const OutlineInputBorder(),
                     ),
                     keyboardType: TextInputType.number,
@@ -421,7 +410,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
                   child: TextField(
                     controller: _discountController,
                     decoration: InputDecoration(
-                      labelText: '${localizations.translate('discount') ?? 'Discount'} (%)',
+                      labelText: '${t.discount} (%)',
                       border: const OutlineInputBorder(),
                     ),
                     keyboardType: TextInputType.number,
@@ -434,7 +423,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             TextField(
               controller: _notesController,
               decoration: InputDecoration(
-                labelText: localizations.translate('notes') ?? 'Notes',
+                labelText: t.notes,
                 border: const OutlineInputBorder(),
               ),
               maxLines: 3,

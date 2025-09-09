@@ -42,5 +42,18 @@
   "zip_code": "Zip Code",
   "country": "Country",
   "english": "English",
-  "arabic": "Arabic"
+  "arabic": "Arabic",
+  "total_revenue": "Total Revenue",
+  "pending_revenue": "Pending Revenue",
+  "total_invoices": "Total Invoices",
+  "overdue_invoices": "Overdue Invoices",
+  "sent": "Sent",
+  "overdue": "Overdue",
+  "cancelled": "Cancelled",
+  "total_amount": "Total Amount",
+  "creation_date": "Creation Date",
+  "generate_pdf": "Generate PDF",
+  "share": "Share",
+  "print": "Print",
+  "delete": "Delete"
 }

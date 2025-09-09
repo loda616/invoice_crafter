@@ -38,6 +38,10 @@ dependencies:
   flutter_colorpicker: ^1.1.0
   intl: ^0.20.2
 
+  # Localization (slang)
+  slang: ^4.8.1
+  slang_flutter: ^4.8.1
+
   # Icons & Images
   image_picker: ^1.1.2
   cached_network_image: ^3.4.1
@@ -46,6 +50,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+
+  # Localization (slang)
+  build_runner: ^2.4.0
+  slang_build_runner: ^4.8.0
 
 flutter:
   generate: true

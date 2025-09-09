@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../l10n/app_localizations.dart';
+import '../../../gen/strings.g.dart';
 import '../../data/models/invoice.dart';
 import '../../core/themes/app_theme.dart';
 
@@ -18,10 +18,6 @@ class EnhancedInvoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    if (localizations == null) {
-      return const SizedBox.shrink();
-    }
     final dateFormat = DateFormat('dd/MM/yyyy');
     final currencyFormat = NumberFormat.currency(symbol: invoice.currency);
     final theme = Theme.of(context);
@@ -56,7 +52,6 @@ class EnhancedInvoiceCard extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return Row(
       children: [
         Container(
@@ -82,7 +77,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                _getStatusLabel(invoice.status, localizations),
+                _getStatusLabel(invoice.status),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: AppTheme.getStatusColor(invoice.status.name),
                   fontWeight: FontWeight.w600,
@@ -141,7 +136,6 @@ class EnhancedInvoiceCard extends StatelessWidget {
       DateFormat dateFormat,
       NumberFormat currencyFormat,
       ) {
-    final localizations = AppLocalizations.of(context)!;
     return Row(
       children: [
         Expanded(
@@ -149,7 +143,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                localizations.translate('total_amount') ?? 'Total Amount',
+                t.total_amount,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                 ),
@@ -169,7 +163,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              localizations.translate('creation_date') ?? 'Creation Date',
+              t.creation_date,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               ),
@@ -188,20 +182,19 @@ class EnhancedInvoiceCard extends StatelessWidget {
   }
 
   Widget _buildFooter(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return Row(
       children: [
         _buildInfoChip(
           context,
           icon: Icons.receipt_outlined,
-          label: '${invoice.items.length} ${localizations.translate('items') ?? 'items'}',
+          label: '${invoice.items.length} ${t.items}',
         ),
         const SizedBox(width: 8),
         if (invoice.taxRate > 0)
           _buildInfoChip(
             context,
             icon: Icons.percent,
-            label: '${invoice.taxRate.toStringAsFixed(0)}% ${localizations.translate('tax') ?? 'Tax'}',
+            label: '${invoice.taxRate.toStringAsFixed(0)}% ${t.tax}',
           ),
         const Spacer(),
         PopupMenuButton<String>(
@@ -215,7 +208,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               value: 'edit',
               child: ListTile(
                 leading: const Icon(Icons.edit_outlined),
-                title: Text(localizations.translate('edit') ?? 'Edit'),
+                title: Text(t.edit),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -223,7 +216,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               value: 'pdf',
               child: ListTile(
                 leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: Text(localizations.translate('generate_pdf') ?? 'Generate PDF'),
+                title: Text(t.generate_pdf),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -231,7 +224,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               value: 'share',
               child: ListTile(
                 leading: const Icon(Icons.share_outlined),
-                title: Text(localizations.translate('share') ?? 'Share'),
+                title: Text(t.share),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -239,7 +232,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               value: 'print',
               child: ListTile(
                 leading: const Icon(Icons.print_outlined),
-                title: Text(localizations.translate('print') ?? 'Print'),
+                title: Text(t.print),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -247,7 +240,7 @@ class EnhancedInvoiceCard extends StatelessWidget {
               value: 'delete',
               child: ListTile(
                 leading: const Icon(Icons.delete_outline, color: Colors.red),
-                title: Text(localizations.translate('delete') ?? 'Delete', style: const TextStyle(color: Colors.red)),
+                title: Text(t.delete, style: const TextStyle(color: Colors.red)),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -296,18 +289,18 @@ class EnhancedInvoiceCard extends StatelessWidget {
     );
   }
 
-  String _getStatusLabel(InvoiceStatus status, AppLocalizations localizations) {
+  String _getStatusLabel(InvoiceStatus status) {
     switch (status) {
       case InvoiceStatus.draft:
-        return localizations.translate('draft') ?? 'Draft';
+        return t.draft;
       case InvoiceStatus.sent:
-        return localizations.translate('sent') ?? 'Sent';
+        return t.sent;
       case InvoiceStatus.paid:
-        return localizations.translate('paid') ?? 'Paid';
+        return t.paid;
       case InvoiceStatus.overdue:
-        return localizations.translate('overdue') ?? 'Overdue';
+        return t.overdue;
       case InvoiceStatus.cancelled:
-        return localizations.translate('cancelled') ?? 'Cancelled';
+        return t.cancelled;
     }
   }
 }

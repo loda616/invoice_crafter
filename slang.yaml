@@ -1,0 +1,16 @@
+# slang configuration file
+
+# The directory where the source translation files are located.
+input_directory: lib/i18n
+
+# The file name pattern for the source files.
+input_file_pattern: .i18n.json
+
+# The directory where the generated Dart file will be placed.
+output_directory: lib/gen
+
+# The name of the generated Dart file.
+output_file_name: strings.g.dart
+
+# Set the base locale.
+base_locale: en

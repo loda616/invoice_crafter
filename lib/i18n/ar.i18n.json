@@ -42,5 +42,18 @@
   "zip_code": "الرمز البريدي",
   "country": "الدولة",
   "english": "الإنجليزية",
-  "arabic": "العربية"
+  "arabic": "العربية",
+  "total_revenue": "إجمالي الإيرادات",
+  "pending_revenue": "الإيرادات المعلقة",
+  "total_invoices": "إجمالي الفواتير",
+  "overdue_invoices": "الفواتير المتأخرة",
+  "sent": "مرسلة",
+  "overdue": "متأخرة",
+  "cancelled": "ملغاة",
+  "total_amount": "المبلغ الإجمالي",
+  "creation_date": "تاريخ الإنشاء",
+  "generate_pdf": "إنشاء PDF",
+  "share": "مشاركة",
+  "print": "طباعة",
+  "delete": "حذف"
 }
