@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import '../../core/localization/app_localizations.dart';
 import '../providers/invoice_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/invoice_form.dart' hide SizedBox;
@@ -35,7 +34,6 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
   Invoice _createNewInvoice() {
     final settings = context.read<SettingsProvider>();
     final company = settings.getCompanyForInvoice();
-    final localizations = AppLocalizations.of(context)!;
 
     return Invoice(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -44,10 +42,10 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
       company: company,
       client: Client(
         id: '1',
-        name: localizations.translate('client_name') ?? 'Client Name',
-        address: localizations.translate('client_address') ?? 'Client Address',
-        phone: localizations.translate('client_phone') ?? 'Client Phone',
-        email: localizations.translate('client_email') ?? 'Client Email',
+        name: 'اسم العميل',
+        address: 'عنوان العميل',
+        phone: 'هاتف العميل',
+        email: 'بريد العميل الإلكتروني',
       ),
       items: [],
       paymentTerms: PaymentTerms(dueDays: 30),
@@ -72,10 +70,9 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
   }
 
   Widget _buildDesktopLayout() {
-    final localizations = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(localizations.translate('invoice_editor') ?? 'Invoice Editor'),
+        title: const Text('محرر الفاتورة'),
         actions: [
           IconButton(
             icon: const Icon(Icons.save),
@@ -84,7 +81,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
           const SizedBox(width: 8),
           ElevatedButton.icon(
             icon: const Icon(Icons.picture_as_pdf),
-            label: Text(localizations.translate('generate_pdf') ?? 'Generate PDF'),
+            label: const Text('إنشاء PDF'),
             onPressed: _generatePDF,
           ),
           const SizedBox(width: 16),
@@ -114,13 +111,9 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
   }
 
   Widget _buildMobileLayout() {
-    final localizations = AppLocalizations.of(context);
-    if (localizations == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
     return Scaffold(
       appBar: AppBar(
-        title: Text(localizations.translate('invoice_editor') ?? 'Invoice Editor'),
+        title: const Text('محرر الفاتورة'),
         actions: [
           IconButton(
             icon: const Icon(Icons.save),
@@ -139,9 +132,9 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildPageIndicator(localizations.translate('edit') ?? 'Edit', 0),
+                _buildPageIndicator('تعديل', 0),
                 const SizedBox(width: 16),
-                _buildPageIndicator(localizations.translate('preview') ?? 'Preview', 1),
+                _buildPageIndicator('معاينة', 1),
               ],
             ),
           ),
@@ -195,11 +188,10 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
   }
 
   void _saveInvoice() {
-    final localizations = AppLocalizations.of(context)!;
     context.read<InvoiceProvider>().saveInvoice(_currentInvoice);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(localizations.translate('invoice_saved_successfully') ?? 'Invoice saved successfully'),
+      const SnackBar(
+        content: Text('تم حفظ الفاتورة بنجاح'),
       ),
     );
   }
