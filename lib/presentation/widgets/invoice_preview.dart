@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../../core/localization/app_localizations.dart';
 import '../providers/settings_provider.dart';
 import '../../data/models/invoice.dart';
 
@@ -12,10 +11,6 @@ class InvoicePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    if (localizations == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
         return Container(
@@ -66,7 +61,6 @@ class InvoicePreview extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context) {
     final brandColor = invoice.company.brandColor ?? Theme.of(context).primaryColor;
-    final localizations = AppLocalizations.of(context)!;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -78,7 +72,7 @@ class InvoicePreview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                localizations.translate('invoice') ?? 'Invoice',
+                'فاتورة',
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: brandColor,
@@ -113,7 +107,6 @@ class InvoicePreview extends StatelessWidget {
   Widget _buildInvoiceInfo(BuildContext context) {
     final dateFormat = DateFormat('dd/MM/yyyy');
     final dueDate = invoice.date.add(Duration(days: invoice.paymentTerms.dueDays));
-    final localizations = AppLocalizations.of(context)!;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -128,17 +121,17 @@ class InvoicePreview extends StatelessWidget {
             return Column(
               children: [
                 _buildInfoItem(
-                    localizations.translate('invoice_number') ?? 'Invoice Number',
+                    'رقم الفاتورة',
                     invoice.invoiceNumber
                 ),
                 const SizedBox(height: 12),
                 _buildInfoItem(
-                    localizations.translate('invoice_date') ?? 'Invoice Date',
+                    'تاريخ الفاتورة',
                     dateFormat.format(invoice.date)
                 ),
                 const SizedBox(height: 12),
                 _buildInfoItem(
-                    localizations.translate('due_date') ?? 'Due Date',
+                    'تاريخ الاستحقاق',
                     dateFormat.format(dueDate)
                 ),
               ],
@@ -150,17 +143,17 @@ class InvoicePreview extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(child: _buildInfoItem(
-                  localizations.translate('invoice_number') ?? 'Invoice Number',
+                  'رقم الفاتورة',
                   invoice.invoiceNumber
               )),
               const SizedBox(width: 16),
               Expanded(child: _buildInfoItem(
-                  localizations.translate('invoice_date') ?? 'Invoice Date',
+                  'تاريخ الفاتورة',
                   dateFormat.format(invoice.date)
               )),
               const SizedBox(width: 16),
               Expanded(child: _buildInfoItem(
-                  localizations.translate('due_date') ?? 'Due Date',
+                  'تاريخ الاستحقاق',
                   dateFormat.format(dueDate)
               )),
             ],
@@ -190,7 +183,6 @@ class InvoicePreview extends StatelessWidget {
   }
 
   Widget _buildPartyInfo(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
         // Use column layout for narrow screens
@@ -198,9 +190,9 @@ class InvoicePreview extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildPartyColumn(localizations.translate('from') ?? 'From', _buildCompanyInfo()),
+              _buildPartyColumn('من', _buildCompanyInfo()),
               const SizedBox(height: 24),
-              _buildPartyColumn(localizations.translate('to') ?? 'To', _buildClientInfo()),
+              _buildPartyColumn('إلى', _buildClientInfo()),
             ],
           );
         }
@@ -209,9 +201,9 @@ class InvoicePreview extends StatelessWidget {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _buildPartyColumn(localizations.translate('from') ?? 'From', _buildCompanyInfo())),
+            Expanded(child: _buildPartyColumn('من', _buildCompanyInfo())),
             const SizedBox(width: 24),
-            Expanded(child: _buildPartyColumn(localizations.translate('to') ?? 'To', _buildClientInfo())),
+            Expanded(child: _buildPartyColumn('إلى', _buildClientInfo())),
           ],
         );
       },
@@ -309,7 +301,6 @@ class InvoicePreview extends StatelessWidget {
   }
 
   Widget _buildItemsTable(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
         // For very narrow screens, show a simplified list instead of table
@@ -338,10 +329,10 @@ class InvoicePreview extends StatelessWidget {
                     color: Colors.grey[100],
                   ),
                   children: [
-                    _buildTableHeader(localizations.translate('description') ?? 'Description'),
-                    _buildTableHeader(localizations.translate('quantity') ?? 'Quantity', align: TextAlign.center),
-                    _buildTableHeader(localizations.translate('price') ?? 'Price', align: TextAlign.end),
-                    _buildTableHeader(localizations.translate('total') ?? 'Total', align: TextAlign.end),
+                    _buildTableHeader('الوصف'),
+                    _buildTableHeader('الكمية', align: TextAlign.center),
+                    _buildTableHeader('السعر', align: TextAlign.end),
+                    _buildTableHeader('الإجمالي', align: TextAlign.end),
                   ],
                 ),
                 ...invoice.items.map((item) => TableRow(
@@ -367,7 +358,6 @@ class InvoicePreview extends StatelessWidget {
   }
 
   Widget _buildItemsList(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return Column(
       children: invoice.items.map((item) {
         final currencyFormat = NumberFormat.currency(symbol: invoice.currency, locale: 'ar');
@@ -391,15 +381,15 @@ class InvoicePreview extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('${localizations.translate('quantity') ?? 'Quantity'}: ${item.quantity}'),
-                  Text('${localizations.translate('price') ?? 'Price'}: ${currencyFormat.format(item.unitPrice)}'),
+                  Text('الكمية: ${item.quantity}'),
+                  Text('السعر: ${currencyFormat.format(item.unitPrice)}'),
                 ],
               ),
               const SizedBox(height: 4),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('${localizations.translate('total') ?? 'Total'}:'),
+                  const Text('الإجمالي:'),
                   Text(
                     currencyFormat.format(item.total),
                     style: const TextStyle(fontWeight: FontWeight.bold),
@@ -438,7 +428,6 @@ class InvoicePreview extends StatelessWidget {
 
   Widget _buildTotals(BuildContext context) {
     final currencyFormat = NumberFormat.currency(symbol: invoice.currency, locale: 'ar');
-    final localizations = AppLocalizations.of(context)!;
 
     return Align(
       alignment: AlignmentDirectional.centerEnd,
@@ -447,22 +436,22 @@ class InvoicePreview extends StatelessWidget {
         child: Column(
           children: [
             _buildTotalRow(
-                localizations.translate('subtotal') ?? 'Subtotal',
+                'المجموع الفرعي',
                 currencyFormat.format(invoice.subtotal)
             ),
             if (invoice.taxRate > 0)
               _buildTotalRow(
-                '${localizations.translate('tax') ?? 'Tax'} (${invoice.taxRate}%)',
+                'الضريبة (${invoice.taxRate}%)',
                 currencyFormat.format(invoice.taxAmount),
               ),
             if (invoice.discount > 0)
               _buildTotalRow(
-                '${localizations.translate('discount') ?? 'Discount'} (${invoice.discount}%)',
+                'الخصم (${invoice.discount}%)',
                 '- ${currencyFormat.format(invoice.discountAmount)}',
               ),
             const Divider(),
             _buildTotalRow(
-              localizations.translate('total') ?? 'Total',
+              'الإجمالي',
               currencyFormat.format(invoice.total),
               isTotal: true,
             ),
@@ -506,12 +495,11 @@ class InvoicePreview extends StatelessWidget {
   }
 
   Widget _buildNotes(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          localizations.translate('notes') ?? 'Notes',
+          'ملاحظات',
           style: TextStyle(
             color: Colors.grey[600],
             fontSize: 12,
