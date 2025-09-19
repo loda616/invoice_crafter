@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:provider/provider.dart';
-import '../../core/localization/app_localizations.dart';
 import '../providers/settings_provider.dart';
 import 'invoice_list_screen.dart';
 import 'invoice_editor_screen.dart';
@@ -27,7 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
-        final isArabic = settings.locale.languageCode == 'ar';
+        const isArabic = true;
 
         return ResponsiveBuilder(
           builder: (context, sizingInformation) {
@@ -50,18 +49,18 @@ class _HomeScreenState extends State<HomeScreen> {
             selectedIndex: _selectedIndex,
             onDestinationSelected: (index) => setState(() => _selectedIndex = index),
             labelType: NavigationRailLabelType.all,
-            destinations: [
+            destinations: const [
               NavigationRailDestination(
-                icon: const Icon(Icons.list_alt),
-                label: Text(AppLocalizations.of(context)!.translate('invoices') ?? 'Invoices'),
+                icon: Icon(Icons.list_alt),
+                label: Text('الفواتير'),
               ),
               NavigationRailDestination(
-                icon: const Icon(Icons.add_box),
-                label: Text(AppLocalizations.of(context)!.translate('new_invoice') ?? 'New Invoice'),
+                icon: Icon(Icons.add_box),
+                label: Text('فاتورة جديدة'),
               ),
               NavigationRailDestination(
-                icon: const Icon(Icons.settings),
-                label: Text(AppLocalizations.of(context)!.translate('settings') ?? 'Settings'),
+                icon: Icon(Icons.settings),
+                label: Text('الإعدادات'),
               ),
             ],
           ),
@@ -80,18 +79,18 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
-        items: [
+        items: const [
           BottomNavigationBarItem(
-            icon: const Icon(Icons.list_alt),
-            label: AppLocalizations.of(context)!.translate('invoices') ?? 'Invoices',
+            icon: Icon(Icons.list_alt),
+            label: 'الفواتير',
           ),
           BottomNavigationBarItem(
-            icon: const Icon(Icons.add_box),
-            label: AppLocalizations.of(context)!.translate('new_invoice') ?? 'New Invoice',
+            icon: Icon(Icons.add_box),
+            label: 'فاتورة جديدة',
           ),
           BottomNavigationBarItem(
-            icon: const Icon(Icons.settings),
-            label: AppLocalizations.of(context)!.translate('settings') ?? 'Settings',
+            icon: Icon(Icons.settings),
+            label: 'الإعدادات',
           ),
         ],
       ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
-import '../../core/localization/app_localizations.dart';
 import '../providers/settings_provider.dart';
 import '../../data/models/invoice.dart';
 
@@ -42,15 +41,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    if (localizations == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
         return Scaffold(
           appBar: AppBar(
-            title: Text(localizations.translate('settings') ?? 'Settings'),
+            title: const Text('الإعدادات'),
           ),
           body: SingleChildScrollView(
             child: Column(
@@ -75,7 +70,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context)!.translate('appearance') ?? 'Appearance',
+              'المظهر',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -83,17 +78,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.brightness_6),
-              title: Text(AppLocalizations.of(context)!.translate('theme') ?? 'Theme'),
+              title: const Text('السمة'),
               subtitle: Text(_getThemeName(settings.themeMode)),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => _showThemeDialog(settings),
-            ),
-            ListTile(
-              leading: const Icon(Icons.language),
-              title: Text(AppLocalizations.of(context)!.translate('language') ?? 'Language'),
-              subtitle: Text(AppLocalizations.of(context)!.translate(settings.locale.languageCode) ?? settings.locale.languageCode),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () => _showLanguageDialog(settings),
             ),
           ],
         ),
@@ -113,31 +101,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  AppLocalizations.of(context)!.translate('company_details') ?? 'Company Details',
+                  'تفاصيل الشركة',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 TextButton(
                   onPressed: _saveCompanyInfo,
-                  child: Text(AppLocalizations.of(context)!.translate('save') ?? 'Save'),
+                  child: const Text('حفظ'),
                 ),
               ],
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _companyNameController,
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.translate('name') ?? 'Name',
-                border: const OutlineInputBorder(),
+              decoration: const InputDecoration(
+                labelText: 'الاسم',
+                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _companyAddressController,
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.translate('address') ?? 'Address',
-                border: const OutlineInputBorder(),
+              decoration: const InputDecoration(
+                labelText: 'العنوان',
+                border: OutlineInputBorder(),
               ),
               maxLines: 2,
             ),
@@ -147,9 +135,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Expanded(
                   child: TextField(
                     controller: _companyPhoneController,
-                    decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.translate('phone') ?? 'Phone',
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      labelText: 'الهاتف',
+                      border: OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -157,9 +145,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Expanded(
                   child: TextField(
                     controller: _companyEmailController,
-                    decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.translate('email') ?? 'Email',
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      labelText: 'البريد الإلكتروني',
+                      border: OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -168,9 +156,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 16),
             TextField(
               controller: _companyTaxIdController,
-              decoration: InputDecoration(
-                labelText: "${AppLocalizations.of(context)!.translate('tax') ?? 'Tax'} ID (${AppLocalizations.of(context)!.translate('optional') ?? 'optional'})",
-                border: const OutlineInputBorder(),
+              decoration: const InputDecoration(
+                labelText: "معرف الضريبة (اختياري)",
+                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -183,7 +171,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              title: Text(AppLocalizations.of(context)!.translate('brand_color') ?? 'Brand Color'),
+              title: const Text('لون العلامة التجارية'),
               subtitle: Text('#${_brandColor.value.toRadixString(16).substring(2).toUpperCase()}'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: _pickBrandColor,
@@ -203,20 +191,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context)!.translate('about') ?? 'About',
+              'حول',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 16),
-            ListTile(
-              leading: const Icon(Icons.info),
-              title: Text(AppLocalizations.of(context)!.translate('version') ?? 'Version'),
-              subtitle: const Text('1.0.0'),
+            const ListTile(
+              leading: Icon(Icons.info),
+              title: Text('الإصدار'),
+              subtitle: Text('1.0.0'),
             ),
             ListTile(
               leading: const Icon(Icons.help),
-              title: Text(AppLocalizations.of(context)!.translate('help_support') ?? 'Help & Support'),
+              title: const Text('المساعدة والدعم'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () {
                 // Show help
@@ -224,7 +212,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.privacy_tip),
-              title: Text(AppLocalizations.of(context)!.translate('privacy_policy') ?? 'Privacy Policy'),
+              title: const Text('سياسة الخصوصية'),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () {
                 // Show privacy policy
@@ -239,11 +227,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _getThemeName(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:
-        return AppLocalizations.of(context)!.translate('system_mode') ?? 'System Mode';
+        return 'وضع النظام';
       case ThemeMode.light:
-        return AppLocalizations.of(context)!.translate('light_mode') ?? 'Light Mode';
+        return 'الوضع الفاتح';
       case ThemeMode.dark:
-        return AppLocalizations.of(context)!.translate('dark_mode') ?? 'Dark Mode';
+        return 'الوضع الداكن';
     }
   }
 
@@ -251,7 +239,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.translate('choose_theme') ?? 'Choose Theme'),
+        title: const Text('اختر السمة'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: ThemeMode.values.map((mode) {
@@ -272,47 +260,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  void _showLanguageDialog(SettingsProvider settings) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.translate('choose_language') ?? 'Choose Language'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RadioListTile<String>(
-              title: Text(AppLocalizations.of(context)!.translate('english') ?? 'English'),
-              value: 'en',
-              groupValue: settings.locale.languageCode,
-              onChanged: (value) {
-                if (value != null) {
-                  settings.setLocale(Locale(value));
-                  Navigator.pop(context);
-                }
-              },
-            ),
-            RadioListTile<String>(
-              title: Text(AppLocalizations.of(context)!.translate('arabic') ?? 'Arabic'),
-              value: 'ar',
-              groupValue: settings.locale.languageCode,
-              onChanged: (value) {
-                if (value != null) {
-                  settings.setLocale(Locale(value));
-                  Navigator.pop(context);
-                }
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   void _pickBrandColor() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.translate('pick_brand_color') ?? 'Pick Brand Color'),
+        title: const Text('اختر لون العلامة التجارية'),
         content: SingleChildScrollView(
           child: ColorPicker(
             pickerColor: _brandColor,
@@ -326,11 +279,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.translate('cancel') ?? 'Cancel'),
+            child: const Text('إلغاء'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.translate('select') ?? 'Select'),
+            child: const Text('تحديد'),
           ),
         ],
       ),
@@ -354,8 +307,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     settings.setDefaultCompany(company);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.translate('company_info_saved') ?? 'Company info saved'),
+      const SnackBar(
+        content: Text('تم حفظ معلومات الشركة'),
       ),
     );
   }

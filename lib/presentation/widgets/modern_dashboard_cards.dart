@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../core/localization/app_localizations.dart';
+import '../../data/models/invoice.dart';
 import '../../core/themes/app_theme.dart';
 
 class ModernDashboardCards extends StatelessWidget {
@@ -21,10 +21,6 @@ class ModernDashboardCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
-    if (localizations == null) {
-      return const SizedBox.shrink();
-    }
     return LayoutBuilder(
       builder: (context, constraints) {
         // Responsive grid based on available width
@@ -42,7 +38,7 @@ class ModernDashboardCards extends StatelessWidget {
           children: [
             _buildMetricCard(
               context,
-              title: localizations.translate('total_revenue') ?? 'Total Revenue',
+              title: 'إجمالي الإيرادات',
               value: NumberFormat.currency(symbol: 'ر.س', locale: 'ar').format(totalRevenue),
               icon: Icons.trending_up,
               color: const Color(0xFF10B981),
@@ -51,7 +47,7 @@ class ModernDashboardCards extends StatelessWidget {
             ),
             _buildMetricCard(
               context,
-              title: localizations.translate('pending_revenue') ?? 'Pending Revenue',
+              title: 'الإيرادات المعلقة',
               value: NumberFormat.currency(symbol: 'ر.س', locale: 'ar').format(pendingRevenue),
               icon: Icons.schedule,
               color: const Color(0xFFF59E0B),
@@ -60,7 +56,7 @@ class ModernDashboardCards extends StatelessWidget {
             ),
             _buildMetricCard(
               context,
-              title: localizations.translate('total_invoices') ?? 'Total Invoices',
+              title: 'إجمالي الفواتير',
               value: totalInvoices.toString(),
               icon: Icons.receipt_long,
               color: const Color(0xFF3B82F6),
@@ -69,7 +65,7 @@ class ModernDashboardCards extends StatelessWidget {
             ),
             _buildMetricCard(
               context,
-              title: localizations.translate('overdue_invoices') ?? 'Overdue Invoices',
+              title: 'الفواتير المتأخرة',
               value: overdueInvoices.toString(),
               icon: Icons.warning_amber,
               color: const Color(0xFFEF4444),
@@ -182,219 +178,6 @@ class ModernDashboardCards extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-        ],
-      ),
-    );
-  }
-}
-
-// Enhanced Status Badge Component
-class StatusBadge extends StatelessWidget {
-  final String status;
-  final bool compact;
-
-  const StatusBadge({
-    Key? key,
-    required this.status,
-    this.compact = false,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    final color = AppTheme.getStatusColor(status);
-    final localizations = AppLocalizations.of(context)!;
-    final label = _getStatusLabel(status, localizations);
-
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 12,
-        vertical: compact ? 4 : 6,
-      ),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(compact ? 12 : 16),
-        border: Border.all(color: color.withOpacity(0.3), width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: compact ? 4 : 6,
-            height: compact ? 4 : 6,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
-          ),
-          SizedBox(width: compact ? 4 : 6),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-              fontSize: compact ? 10 : 12,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _getStatusLabel(String status, AppLocalizations localizations) {
-    switch (status.toLowerCase()) {
-      case 'draft':
-        return localizations.translate('draft') ?? 'Draft';
-      case 'sent':
-        return localizations.translate('sent') ?? 'Sent';
-      case 'paid':
-        return localizations.translate('paid') ?? 'Paid';
-      case 'overdue':
-        return localizations.translate('overdue') ?? 'Overdue';
-      case 'cancelled':
-        return localizations.translate('cancelled') ?? 'Cancelled';
-      default:
-        return status;
-    }
-  }
-}
-
-// Modern Action Button Component
-class ModernActionButton extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final VoidCallback onPressed;
-  final Color? color;
-  final bool isOutlined;
-  final bool isCompact;
-
-  const ModernActionButton({
-    Key? key,
-    required this.label,
-    required this.icon,
-    required this.onPressed,
-    this.color,
-    this.isOutlined = false,
-    this.isCompact = false,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final buttonColor = color ?? theme.colorScheme.primary;
-
-    if (isOutlined) {
-      return OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: isCompact ? 16 : 18),
-        label: Text(label),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: buttonColor,
-          side: BorderSide(color: buttonColor),
-          padding: EdgeInsets.symmetric(
-            horizontal: isCompact ? 12 : 16,
-            vertical: isCompact ? 8 : 12,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-      );
-    }
-
-    return ElevatedButton.icon(
-      onPressed: onPressed,
-      icon: Icon(icon, size: isCompact ? 16 : 18),
-      label: Text(label),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: buttonColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        padding: EdgeInsets.symmetric(
-          horizontal: isCompact ? 12 : 16,
-          vertical: isCompact ? 8 : 12,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
-      ),
-    );
-  }
-}
-
-// Enhanced Search Bar Component
-class ModernSearchBar extends StatelessWidget {
-  final TextEditingController controller;
-  final String hintText;
-  final Function(String)? onChanged;
-  final VoidCallback? onFilterTap;
-
-  const ModernSearchBar({
-    Key? key,
-    required this.controller,
-    required this.hintText,
-    this.onChanged,
-    this.onFilterTap,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF8F9FA),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isDark ? const Color(0xFF404040) : const Color(0xFFE5E5E5),
-                ),
-              ),
-              child: TextField(
-                controller: controller,
-                onChanged: onChanged,
-                decoration: InputDecoration(
-                  hintText: hintText,
-                  prefixIcon: Icon(
-                    Icons.search,
-                    color: theme.colorScheme.onSurface.withOpacity(0.6),
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (onFilterTap != null) ...[
-            const SizedBox(width: 12),
-            Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: theme.colorScheme.primary.withOpacity(0.3),
-                ),
-              ),
-              child: IconButton(
-                onPressed: onFilterTap,
-                icon: Icon(
-                  Icons.tune,
-                  color: theme.colorScheme.primary,
-                ),
-                constraints: const BoxConstraints(
-                  minWidth: 48,
-                  minHeight: 48,
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
