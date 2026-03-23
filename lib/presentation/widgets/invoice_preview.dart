@@ -14,13 +14,13 @@ class InvoicePreview extends StatelessWidget {
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
         return Container(
-          color: Colors.grey[200],
+          color: Theme.of(context).colorScheme.surface,
           child: Center(
             child: Container(
               constraints: const BoxConstraints(maxWidth: 800),
               margin: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).cardColor,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.1),

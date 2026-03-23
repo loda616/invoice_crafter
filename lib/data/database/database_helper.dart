@@ -1,6 +1,7 @@
 // data/database/database_helper.dart
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:flutter/foundation.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
@@ -15,14 +16,59 @@ class DatabaseHelper {
   }
 
   Future<Database> _initDB(String filePath) async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, filePath);
+    try {
+      final dbPath = await getDatabasesPath();
+      final path = join(dbPath, filePath);
 
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: _createDB,
-    );
+      return await openDatabase(
+        path,
+        version: 1,
+        onCreate: _createDB,
+      );
+    } catch (e) {
+      debugPrint('Database initialization error: $e');
+      rethrow;
+    }
+  }
+
+  Future<int> insert(String table, Map<String, dynamic> data) async {
+    try {
+      final db = await database;
+      return await db.insert(table, data);
+    } catch (e) {
+      debugPrint('Database insert error: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> queryAll(String table) async {
+    try {
+      final db = await database;
+      return await db.query(table);
+    } catch (e) {
+      debugPrint('Database query error: $e');
+      return [];
+    }
+  }
+
+  Future<int> update(String table, Map<String, dynamic> data, String where, List<dynamic> whereArgs) async {
+    try {
+      final db = await database;
+      return await db.update(table, data, where: where, whereArgs: whereArgs);
+    } catch (e) {
+      debugPrint('Database update error: $e');
+      rethrow;
+    }
+  }
+
+  Future<int> delete(String table, String where, List<dynamic> whereArgs) async {
+    try {
+      final db = await database;
+      return await db.delete(table, where: where, whereArgs: whereArgs);
+    } catch (e) {
+      debugPrint('Database delete error: $e');
+      rethrow;
+    }
   }
 
   Future _createDB(Database db, int version) async {

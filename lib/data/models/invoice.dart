@@ -1,5 +1,30 @@
 import 'package:flutter/material.dart';
 
+// Defensive JSON parsing helpers
+double _safeDouble(dynamic value, [double fallback = 0]) {
+  if (value is double) return value;
+  if (value is int) return value.toDouble();
+  if (value is String) {
+    final d = double.tryParse(value);
+    return d ?? fallback;
+  }
+  return fallback;
+}
+
+String _safeString(dynamic value, [String fallback = '']) {
+  if (value is String) return value;
+  return value?.toString() ?? fallback;
+}
+
+int _safeInt(dynamic value, [int fallback = 0]) {
+  if (value is int) return value;
+  if (value is String) {
+    final i = int.tryParse(value);
+    return i ?? fallback;
+  }
+  return fallback;
+}
+
 enum InvoiceStatus {
   draft,
   sent,
@@ -71,24 +96,37 @@ class Invoice {
   }
 
   factory Invoice.fromJson(Map<String, dynamic> json) {
+    final dateValue = json['date'];
+    DateTime dateParsed;
+    if (dateValue == null) {
+      dateParsed = DateTime.now();
+    } else if (dateValue is String) {
+      dateParsed = DateTime.tryParse(dateValue) ?? DateTime.now();
+    } else {
+      dateParsed = DateTime.now();
+    }
+
+    final statusStr = (json['status'] ?? '').toString();
+    final status = InvoiceStatus.values.firstWhere(
+      (e) => e.name == statusStr,
+      orElse: () => InvoiceStatus.draft,
+    );
+
     return Invoice(
-      id: json['id'] ?? '',
-      invoiceNumber: json['invoiceNumber'] ?? '',
-      date: DateTime.parse(json['date'] ?? DateTime.now().toIso8601String()),
+      id: _safeString(json['id'], ''),
+      invoiceNumber: _safeString(json['invoiceNumber'], ''),
+      date: dateParsed,
       company: Company.fromJson(json['company'] ?? {}),
       client: Client.fromJson(json['client'] ?? {}),
       items: (json['items'] as List<dynamic>? ?? [])
           .map((item) => InvoiceItem.fromJson(item))
           .toList(),
-      taxRate: (json['taxRate'] ?? 0).toDouble(),
-      discount: (json['discount'] ?? 0).toDouble(),
+      taxRate: _safeDouble(json['taxRate'], 0),
+      discount: _safeDouble(json['discount'], 0),
       paymentTerms: PaymentTerms.fromJson(json['paymentTerms'] ?? {}),
-      notes: json['notes'] ?? '',
-      currency: json['currency'] ?? 'ر.س',
-      status: InvoiceStatus.values.firstWhere(
-            (e) => e.name == json['status'],
-        orElse: () => InvoiceStatus.draft,
-      ),
+      notes: _safeString(json['notes'], ''),
+      currency: _safeString(json['currency'], 'ر.س'),
+      status: status,
     );
   }
 }
@@ -126,14 +164,14 @@ class Company {
 
   factory Company.fromJson(Map<String, dynamic> json) {
     return Company(
-      name: json['name'] ?? '',
-      address: json['address'] ?? '',
-      phone: json['phone'] ?? '',
-      email: json['email'] ?? '',
+      name: _safeString(json['name'], ''),
+      address: _safeString(json['address'], ''),
+      phone: _safeString(json['phone'], ''),
+      email: _safeString(json['email'], ''),
       logo: json['logo'],
       taxId: json['taxId'],
       brandColor: json['brandColor'] != null
-          ? Color(json['brandColor'] as int)
+          ? Color(_safeInt(json['brandColor'], 0))
           : null,
     );
   }
@@ -169,11 +207,11 @@ class Client {
 
   factory Client.fromJson(Map<String, dynamic> json) {
     return Client(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      address: json['address'] ?? '',
-      phone: json['phone'] ?? '',
-      email: json['email'] ?? '',
+      id: _safeString(json['id'], ''),
+      name: _safeString(json['name'], ''),
+      address: _safeString(json['address'], ''),
+      phone: _safeString(json['phone'], ''),
+      email: _safeString(json['email'], ''),
       taxId: json['taxId'],
     );
   }

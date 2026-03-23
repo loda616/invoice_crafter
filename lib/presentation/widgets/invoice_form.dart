@@ -15,10 +15,11 @@ class InvoiceForm extends StatefulWidget {
   });
 
   @override
-  State<InvoiceForm> createState() => _InvoiceFormState();
+  InvoiceFormState createState() => InvoiceFormState();
 }
 
-class _InvoiceFormState extends State<InvoiceForm> {
+class InvoiceFormState extends State<InvoiceForm> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late TextEditingController _invoiceNumberController;
   late TextEditingController _companyNameController;
   late TextEditingController _companyAddressController;
@@ -77,11 +78,16 @@ class _InvoiceFormState extends State<InvoiceForm> {
     _discountController.addListener(_updateInvoice);
   }
 
+  /// Expose validation to parent via this API
+  bool validate() => _formKey.currentState?.validate() ?? false;
+
   @override
   Widget build(BuildContext context) {
     return Consumer<SettingsProvider>(
       builder: (context, settings, _) {
-        return SingleChildScrollView(
+        return Form(
+          key: _formKey,
+          child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,6 +109,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
               _buildSectionTitle('معلومات إضافية'),
               _buildAdditionalSection(),
             ],
+          ),
           ),
         );
       },
@@ -163,12 +170,16 @@ class _InvoiceFormState extends State<InvoiceForm> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            TextField(
+            TextFormField(
               controller: _invoiceNumberController,
               decoration: const InputDecoration(
                 labelText: 'رقم الفاتورة',
                 border: OutlineInputBorder(),
               ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) return 'رقم الفاتورة مطلوب';
+                return null;
+              },
             ),
             const SizedBox(height: 16),
             ListTile(
@@ -203,15 +214,19 @@ class _InvoiceFormState extends State<InvoiceForm> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            TextField(
+            TextFormField(
               controller: _companyNameController,
               decoration: const InputDecoration(
                 labelText: 'اسم الشركة',
                 border: OutlineInputBorder(),
               ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) return 'اسم الشركة مطلوب';
+                return null;
+              },
             ),
             const SizedBox(height: 16),
-            TextField(
+            TextFormField(
               controller: _companyAddressController,
               decoration: const InputDecoration(
                 labelText: 'العنوان',
@@ -223,22 +238,33 @@ class _InvoiceFormState extends State<InvoiceForm> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: TextFormField(
                     controller: _companyPhoneController,
                     decoration: const InputDecoration(
                       labelText: 'رقم الهاتف',
                       border: OutlineInputBorder(),
                     ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) return null; // optional
+                      final v = value.trim();
+                      final good = RegExp(r'^[0-9+\-\s()]+$').hasMatch(v);
+                      return good ? null : 'رقم الهاتف غير صالح';
+                    },
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: TextField(
+                  child: TextFormField(
                     controller: _companyEmailController,
                     decoration: const InputDecoration(
                       labelText: 'البريد الإلكتروني',
                       border: OutlineInputBorder(),
                     ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) return null; // optional
+                      final v = value.trim();
+                      return v.contains('@') ? null : 'البريد الإلكتروني غير صحيح';
+                    },
                   ),
                 ),
               ],
@@ -255,15 +281,19 @@ class _InvoiceFormState extends State<InvoiceForm> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            TextField(
+            TextFormField(
               controller: _clientNameController,
               decoration: const InputDecoration(
                 labelText: 'اسم العميل',
                 border: OutlineInputBorder(),
               ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) return 'اسم العميل مطلوب';
+                return null;
+              },
             ),
             const SizedBox(height: 16),
-            TextField(
+            TextFormField(
               controller: _clientAddressController,
               decoration: const InputDecoration(
                 labelText: 'العنوان',
@@ -275,22 +305,33 @@ class _InvoiceFormState extends State<InvoiceForm> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: TextFormField(
                     controller: _clientPhoneController,
                     decoration: const InputDecoration(
                       labelText: 'رقم الهاتف',
                       border: OutlineInputBorder(),
                     ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) return null;
+                      final v = value.trim();
+                      final good = RegExp(r'^[0-9+\-\s()]+$').hasMatch(v);
+                      return good ? null : 'رقم الهاتف غير صالح';
+                    },
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: TextField(
+                  child: TextFormField(
                     controller: _clientEmailController,
                     decoration: const InputDecoration(
                       labelText: 'البريد الإلكتروني',
                       border: OutlineInputBorder(),
                     ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) return null;
+                      final v = value.trim();
+                      return v.contains('@') ? null : 'البريد الإلكتروني غير صحيح';
+                    },
                   ),
                 ),
               ],
@@ -394,7 +435,7 @@ class _InvoiceFormState extends State<InvoiceForm> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: TextFormField(
                     controller: _taxRateController,
                     decoration: const InputDecoration(
                       labelText: 'معدل الضريبة (%)',
@@ -402,11 +443,18 @@ class _InvoiceFormState extends State<InvoiceForm> {
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
+                    validator: (value) {
+                      if (value == null || value.isEmpty) return null;
+                      final v = double.tryParse(value);
+                      if (v == null) return 'قيمة رقمية';
+                      if (v < 0 || v > 100) return 'المعدل يجب أن يكون بين 0 و100';
+                      return null;
+                    },
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: TextField(
+                  child: TextFormField(
                     controller: _discountController,
                     decoration: const InputDecoration(
                       labelText: 'الخصم (%)',
@@ -414,6 +462,13 @@ class _InvoiceFormState extends State<InvoiceForm> {
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
+                    validator: (value) {
+                      if (value == null || value.isEmpty) return null;
+                      final v = double.tryParse(value);
+                      if (v == null) return 'قيمة رقمية';
+                      if (v < 0 || v > 100) return 'الخصم يجب أن يكون بين 0 و100';
+                      return null;
+                    },
                   ),
                 ),
               ],

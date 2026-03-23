@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../data/models/invoice.dart';
@@ -32,14 +33,14 @@ class SettingsProvider extends ChangeNotifier {
           final companyMap = jsonDecode(companyJson) as Map<String, dynamic>;
           _defaultCompany = Company.fromJson(companyMap);
         } catch (e) {
-          print('Error parsing company data: $e');
+          debugPrint('Error parsing company data: $e');
           _defaultCompany = null;
         }
       }
 
       notifyListeners();
     } catch (e) {
-      print('Error loading settings: $e');
+      debugPrint('Error loading settings: $e');
     }
   }
 
@@ -51,7 +52,7 @@ class SettingsProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_themeKey, mode.index);
     } catch (e) {
-      print('Error saving theme mode: $e');
+      debugPrint('Error saving theme mode: $e');
     }
   }
 
@@ -64,7 +65,7 @@ class SettingsProvider extends ChangeNotifier {
       final companyJson = jsonEncode(company.toJson());
       await prefs.setString(_companyKey, companyJson);
     } catch (e) {
-      print('Error saving company info: $e');
+      debugPrint('Error saving company info: $e');
     }
   }
 

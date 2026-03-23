@@ -20,14 +20,21 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
   late Invoice _currentInvoice;
   final _pageController = PageController();
   int _currentPage = 0;
+  // Ensure initialization happens once (context-safe)
+  bool _isInitialized = false;
+  // Form key for validating the invoice form (Phase CI-4)
+  GlobalKey<InvoiceFormState> _formKey = GlobalKey<InvoiceFormState>();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (widget.invoice == null) {
-      _currentInvoice = _createNewInvoice();
-    } else {
-      _currentInvoice = widget.invoice!;
+    if (!_isInitialized) {
+      _isInitialized = true;
+      if (widget.invoice == null) {
+        _currentInvoice = _createNewInvoice();
+      } else {
+        _currentInvoice = widget.invoice!;
+      }
     }
   }
 
@@ -92,6 +99,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
           Expanded(
             flex: 1,
             child: InvoiceForm(
+              key: _formKey,
               invoice: _currentInvoice,
               onInvoiceChanged: (invoice) {
                 setState(() {
@@ -144,6 +152,7 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
               onPageChanged: (page) => setState(() => _currentPage = page),
               children: [
                 InvoiceForm(
+                  key: _formKey,
                   invoice: _currentInvoice,
                   onInvoiceChanged: (invoice) {
                     setState(() {
@@ -187,16 +196,39 @@ class _InvoiceEditorScreenState extends State<InvoiceEditorScreen> {
     );
   }
 
-  void _saveInvoice() {
-    context.read<InvoiceProvider>().saveInvoice(_currentInvoice);
+  Future<void> _saveInvoice() async {
+    // Validate the child form if available
+    bool isValid = true;
+    if (_formKey.currentState != null) {
+      isValid = _formKey.currentState!.validate();
+    }
+    if (!isValid) return;
+
+    final success = await context.read<InvoiceProvider>().saveInvoice(_currentInvoice);
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('تم حفظ الفاتورة بنجاح'),
+      SnackBar(
+        content: Text(success ? 'تم حفظ الفاتورة بنجاح' : 'فشل حفظ الفاتورة'),
+        backgroundColor: success ? null : Colors.red,
       ),
     );
   }
 
-  void _generatePDF() {
-    context.read<InvoiceProvider>().generatePDF(_currentInvoice);
+  Future<void> _generatePDF() async {
+    // Show a loading indicator while generating
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+    final success = await context.read<InvoiceProvider>().generatePDF(_currentInvoice);
+    if (!mounted) return;
+    Navigator.of(context).pop(); // Dismiss loading
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(success ? 'تم إنشاء PDF بنجاح' : 'فشل إنشاء PDF'),
+        backgroundColor: success ? null : Colors.red,
+      ),
+    );
   }
 }

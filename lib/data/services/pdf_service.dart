@@ -1,5 +1,6 @@
 // data/services/pdf_service.dart
 import 'dart:typed_data';
+import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -76,14 +77,29 @@ class PDFService {
           pw.Container(
             width: 100,
             height: 100,
+            child: pw.Image(
+              pw.MemoryImage(
+                File(invoice.company.logo!).readAsBytesSync(),
+              ),
+              fit: pw.BoxFit.contain,
+            ),
+          )
+        else ...[
+          pw.Container(
+            width: 100,
+            height: 100,
             decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.grey300),
+              color: PdfColors.grey200,
               borderRadius: pw.BorderRadius.circular(8),
             ),
             child: pw.Center(
-              child: pw.Text('الشعار', style: pw.TextStyle(color: PdfColors.grey)),
+              child: pw.Text(
+                invoice.company.name.isNotEmpty ? invoice.company.name.substring(0, 1) : '?',
+                style: pw.TextStyle(font: boldFont, fontSize: 40, color: PdfColors.grey600),
+              ),
             ),
           ),
+        ],
       ],
     );
   }
